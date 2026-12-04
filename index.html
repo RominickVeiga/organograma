@@ -117,9 +117,7 @@
     width: 310px;
   }
 
-  .db-table-wrap {
-    overflow-x: auto;
-  }
+  .db-table-wrap { overflow-x: auto; }
 
   table.db-table {
     width: 100%;
@@ -144,9 +142,7 @@
     vertical-align: middle;
   }
 
-  table.db-table tr:hover td {
-    background: #f8fafc;
-  }
+  table.db-table tr:hover td { background: #f8fafc; }
 
   .db-photo-cell {
     display: flex;
@@ -226,35 +222,37 @@
     line-height: 1.5;
   }
 
-  /* ── TELA 2: VISUALIZAÇÃO DO ORGANOGRAMA (SAÍDA PDF A3) ── */
+  /* ── TELA 2: VISUALIZAÇÃO DO ORGANOGRAMA (SAÍDA PDF A3 PAISAGEM) ── */
   .sheet-wrapper {
     width: 100%;
     overflow-x: auto;
-    display: flex;
-    justify-content: center;
+    padding-bottom: 16px;
   }
 
   #pdf-content {
     background: #ffffff;
     width: 1560px;
-    min-height: 1060px;
-    padding: 28px 34px;
+    height: 1090px;
+    margin: 0 auto;
+    padding: 32px 40px;
     box-shadow: 0 4px 24px rgba(0,0,0,0.15);
     display: flex;
     flex-direction: column;
     position: relative;
+    overflow: hidden;
   }
 
   .org-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
+    flex-shrink: 0;
   }
 
   .org-header-titles h1 {
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 1.45rem;
+    font-size: 1.65rem;
     font-weight: 800;
     color: #333;
     letter-spacing: 0.5px;
@@ -263,7 +261,7 @@
 
   .org-header-titles h2 {
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     font-weight: 700;
     color: #555;
     text-transform: uppercase;
@@ -277,88 +275,73 @@
   .brand-logo .main-brand {
     font-family: 'Barlow', sans-serif;
     font-weight: 800;
-    font-size: 1.75rem;
+    font-size: 1.9rem;
     color: var(--elecnor-blue);
     letter-spacing: -0.5px;
   }
   .brand-logo .sub-brand {
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     font-weight: 700;
     color: var(--elecnor-orange);
     letter-spacing: 2px;
     text-transform: uppercase;
   }
 
-  /* Árvore Hierárquica */
-  .org-tree {
+  /* Área útil da Árvore */
+  .org-stage {
     flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .org-tree {
+    position: relative;
+    width: 1480px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 24px;
+    gap: 50px;
+    transform-origin: center center;
+  }
+
+  /* Camada SVG de linhas 100% conectadas */
+  #orgLinesSvg {
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
-    transform-origin: top center;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
   }
 
   .org-level-row {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 14px;
     position: relative;
-    padding-top: 16px;
-    width: max-content;
-  }
-
-  .org-level-row:not(:first-child)::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 95px;
-    right: 95px;
-    height: 1.8px;
-    background: var(--line-blue);
-  }
-
-  .org-level-row:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    bottom: -24px;
-    left: 50%;
-    width: 1.8px;
-    height: 24px;
-    background: var(--line-blue);
+    z-index: 2;
+    margin: 0 auto;
+    flex-shrink: 0;
   }
 
   /* CARD PÍLULA AZUL + ARO LARANJA */
   .org-card {
+    position: absolute;
     display: flex;
     align-items: center;
     background: var(--elecnor-blue);
     color: #fff;
-    border-radius: 40px;
-    padding: 4px 16px 4px 4px;
-    width: 192px;
-    height: 58px;
-    position: relative;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.16);
-    flex-shrink: 0;
-  }
-
-  .org-level-row:not(:first-child) .org-card::before {
-    content: "";
-    position: absolute;
-    top: -16px;
-    left: 50%;
-    width: 1.8px;
-    height: 16px;
-    background: var(--line-blue);
+    border-radius: 44px;
+    padding: 4px 10px 4px 4px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+    z-index: 2;
   }
 
   .org-avatar {
-    width: 50px;
-    height: 50px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     object-fit: cover;
     border: 3px solid var(--elecnor-orange);
@@ -367,8 +350,8 @@
   }
 
   .org-avatar-empty {
-    width: 50px;
-    height: 50px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     border: 3px solid var(--elecnor-orange);
     background: #e2e8f0;
@@ -381,7 +364,7 @@
   }
 
   .org-card-text {
-    margin-left: 9px;
+    margin-left: 6px;
     text-align: center;
     flex: 1;
     overflow: hidden;
@@ -399,7 +382,7 @@
   }
 
   .org-card-role {
-    font-size: 0.67rem;
+    font-size: 0.68rem;
     font-weight: 400;
     color: #e2e8f0;
     display: -webkit-box;
@@ -495,13 +478,9 @@
   </div>
 
   <div class="db-hint">
-    <strong>Como organizar os níveis:</strong>
-    <strong>Nível 1:</strong> Gerente de Projeto (Topo) &nbsp;|&nbsp;
-    <strong>Nível 2:</strong> Gerente de Obra &nbsp;|&nbsp;
-    <strong>Nível 3:</strong> Coordenadores &nbsp;|&nbsp;
-    <strong>Nível 4:</strong> Linha superior operacional &nbsp;|&nbsp;
-    <strong>Nível 5:</strong> Linha inferior operacional.
-    <br>Após editar a tabela, clique em <strong>💾 Salvar Alterações</strong> e depois em <strong>📊 Visualizar Organograma</strong> para conferir o layout.
+    <strong>Dica de organização:</strong>
+    Quando um nível tiver <strong>7 ou mais pessoas</strong>, o sistema intercala automaticamente em duas fileiras (cima/baixo) enquadrando tudo dentro da folha A3 com todas as linhas conectadas.
+    <br>Após editar a tabela, clique em <strong>💾 Salvar Alterações</strong> e depois em <strong>📊 Visualizar Organograma</strong>.
   </div>
 </div>
 
@@ -519,7 +498,9 @@
       </div>
     </div>
 
-    <div class="org-tree" id="orgTree"></div>
+    <div class="org-stage">
+      <div class="org-tree" id="orgTree"></div>
+    </div>
   </div>
 </div>
 
@@ -661,7 +642,8 @@ function renderDatabaseTable() {
 
 function renderVisualTree() {
   const tree = document.getElementById('orgTree');
-  tree.innerHTML = '';
+  tree.style.transform = 'scale(1)';
+  tree.innerHTML = '<svg id="orgLinesSvg" xmlns="http://www.w3.org/2000/svg"></svg>';
 
   const title = document.getElementById('projectTitleInput').value.trim() || 'PROJETO SERRA DOURADA - LOTE 1';
   document.getElementById('displayProjectTitle').textContent = title;
@@ -673,17 +655,67 @@ function renderVisualTree() {
     levels[lvl].push(p);
   });
 
-  Object.keys(levels).map(Number).sort((a, b) => a - b).forEach(lvl => {
+  const sortedLevelKeys = Object.keys(levels).map(Number).sort((a, b) => a - b);
+  const MAX_SAFE_WIDTH = 1450; // Largura útil segura dentro da folha A3 (1560px)
+  const CARD_HEIGHT = 62;
+  const STAGGER_DROP = 82; // Distância vertical entre fileira de cima e fileira de baixo
+
+  const levelMeta = [];
+
+  sortedLevelKeys.forEach(lvl => {
+    const people = levels[lvl].sort((a, b) => a.ordem - b.ordem);
+    const count = people.length;
+    const isStaggered = count >= 7;
+
+    let cardWidth, stepX, rowWidth, rowHeight;
+
+    if (!isStaggered) {
+      // Nível em linha simples (1 a 6 pessoas)
+      cardWidth = 198;
+      const gap = 24;
+      stepX = cardWidth + gap;
+      rowWidth = count * cardWidth + (count - 1) * gap;
+      if (rowWidth > MAX_SAFE_WIDTH) {
+        const ratio = MAX_SAFE_WIDTH / rowWidth;
+        cardWidth = Math.floor(cardWidth * ratio);
+        stepX = Math.floor(stepX * ratio);
+        rowWidth = (count - 1) * stepX + cardWidth;
+      }
+      rowHeight = CARD_HEIGHT;
+    } else {
+      // Nível intercalado zigue-zague (7+ pessoas) cabendo 100% na folha A3
+      // Mantém 10px de corredor livre entre dois cards de cima para passar a linha do card de baixo
+      const maxStep = 104;
+      stepX = Math.min(maxStep, Math.floor((MAX_SAFE_WIDTH + 10) / (count + 1)));
+      cardWidth = 2 * stepX - 10;
+      rowWidth = (count - 1) * stepX + cardWidth;
+      rowHeight = CARD_HEIGHT + STAGGER_DROP;
+    }
+
     const rowDiv = document.createElement('div');
     rowDiv.className = 'org-level-row';
+    rowDiv.style.width = `${rowWidth}px`;
+    rowDiv.style.height = `${rowHeight}px`;
 
-    levels[lvl].sort((a, b) => a.ordem - b.ordem).forEach(person => {
+    const cardElements = [];
+
+    people.forEach((person, idx) => {
       const card = document.createElement('div');
       card.className = 'org-card';
+      const x = idx * stepX;
+      const y = (isStaggered && idx % 2 === 1) ? STAGGER_DROP : 0;
+
+      card.style.width = `${cardWidth}px`;
+      card.style.height = `${CARD_HEIGHT}px`;
+      card.style.left = `${x}px`;
+      card.style.top = `${y}px`;
+
+      const avatarSize = cardWidth < 175 ? 46 : 52;
+      const avatarStyle = `width:${avatarSize}px;height:${avatarSize}px;`;
 
       const avatarHtml = person.foto_url
-        ? `<img src="${person.foto_url}" class="org-avatar" crossorigin="anonymous">`
-        : `<div class="org-avatar-empty">👤</div>`;
+        ? `<img src="${person.foto_url}" class="org-avatar" style="${avatarStyle}" crossorigin="anonymous">`
+        : `<div class="org-avatar-empty" style="${avatarStyle}">👤</div>`;
 
       card.innerHTML = `
         ${avatarHtml}
@@ -692,24 +724,118 @@ function renderVisualTree() {
           <div class="org-card-role">${escapeHtml(person.funcao)}</div>
         </div>
       `;
+
       rowDiv.appendChild(card);
+      cardElements.push(card);
     });
 
     tree.appendChild(rowDiv);
+    levelMeta.push({ rowDiv, cardElements });
   });
 
-  fitTreeToSheet();
+  requestAnimationFrame(() => {
+    drawConnectorLines(levelMeta);
+    fitTreeToSheet();
+  });
+}
+
+function drawConnectorLines(levelMeta) {
+  const tree = document.getElementById('orgTree');
+  const svg = document.getElementById('orgLinesSvg');
+  if (!svg || levelMeta.length === 0) return;
+
+  const w = tree.offsetWidth;
+  const h = tree.offsetHeight;
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', h);
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.innerHTML = '';
+
+  const addLine = (x1, y1, x2, y2) => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    line.setAttribute('stroke', '#3b6ea5');
+    line.setAttribute('stroke-width', '2');
+    line.setAttribute('stroke-linecap', 'square');
+    svg.appendChild(line);
+  };
+
+  const coordsByLevel = levelMeta.map(({ rowDiv, cardElements }) => {
+    const rowLeft = rowDiv.offsetLeft;
+    const rowTop = rowDiv.offsetTop;
+    return cardElements.map(card => ({
+      cx: rowLeft + card.offsetLeft + card.offsetWidth / 2,
+      topY: rowTop + card.offsetTop,
+      bottomY: rowTop + card.offsetTop + card.offsetHeight
+    }));
+  });
+
+  // Se o primeiro nível tiver mais de 1 pessoa no topo, conecta entre si
+  if (coordsByLevel[0] && coordsByLevel[0].length > 1) {
+    const topCards = coordsByLevel[0];
+    const topBusY = topCards[0].topY - 16;
+    addLine(topCards[0].cx, topBusY, topCards[topCards.length - 1].cx, topBusY);
+    topCards.forEach(c => addLine(c.cx, topBusY, c.cx, c.topY + 3));
+  }
+
+  // Conecta cada nível ao nível seguinte sem nenhuma ponta solta
+  for (let k = 0; k < coordsByLevel.length - 1; k++) {
+    const parents = coordsByLevel[k];
+    const children = coordsByLevel[k + 1];
+    if (!parents.length || !children.length) continue;
+
+    const prevMaxBottom = Math.max(...parents.map(p => p.bottomY));
+    const nextMinTop = Math.min(...children.map(c => c.topY));
+
+    let trunkX;
+    let busY;
+
+    if (parents.length % 2 === 1) {
+      // Quantidade ímpar de pais (ex: 1 Gerente ou 3 no nível 2): desce do card central
+      const midParent = parents[Math.floor(parents.length / 2)];
+      trunkX = midParent.cx;
+      busY = Math.round((prevMaxBottom + nextMinTop) / 2);
+      addLine(trunkX, midParent.bottomY - 3, trunkX, busY);
+    } else {
+      // Quantidade par de pais: une os dois centrais numa ponte e desce pelo meio
+      const pLeft = parents[parents.length / 2 - 1];
+      const pRight = parents[parents.length / 2];
+      const tieY = prevMaxBottom + 15;
+      addLine(pLeft.cx, pLeft.bottomY - 3, pLeft.cx, tieY);
+      addLine(pRight.cx, pRight.bottomY - 3, pRight.cx, tieY);
+      addLine(pLeft.cx, tieY, pRight.cx, tieY);
+      trunkX = (pLeft.cx + pRight.cx) / 2;
+      busY = Math.round((tieY + nextMinTop) / 2);
+      addLine(trunkX, tieY, trunkX, busY);
+    }
+
+    const firstChildX = children[0].cx;
+    const lastChildX = children[children.length - 1].cx;
+    const busLeft = Math.min(trunkX, firstChildX);
+    const busRight = Math.max(trunkX, lastChildX);
+
+    // Barra horizontal principal do nível filho
+    if (busRight > busLeft) {
+      addLine(busLeft, busY, busRight, busY);
+    }
+
+    // Hastes verticais descendo até dentro da borda de TODOS os cards filhos (altos e baixos)
+    children.forEach(child => {
+      addLine(child.cx, busY, child.cx, child.topY + 3);
+    });
+  }
 }
 
 function fitTreeToSheet() {
   const tree = document.getElementById('orgTree');
   tree.style.transform = 'scale(1)';
-  const maxWidth = 1480;
   const maxHeight = 930;
-  const w = tree.scrollWidth;
-  const h = tree.scrollHeight;
-  const scale = Math.min(1, maxWidth / w, maxHeight / h);
-  if (scale < 1) {
+  const h = tree.offsetHeight;
+  if (h > maxHeight) {
+    const scale = maxHeight / h;
     tree.style.transform = `scale(${scale.toFixed(3)})`;
   }
 }
@@ -783,7 +909,7 @@ async function saveAllToSupabase() {
 function switchTab(tab) {
   const isDb = tab === 'db';
   document.getElementById('dbPanel').style.display = isDb ? 'block' : 'none';
-  document.getElementById('viewPanel').style.display = isDb ? 'none' : 'flex';
+  document.getElementById('viewPanel').style.display = isDb ? 'none' : 'block';
   document.getElementById('tabDbBtn').classList.toggle('active', isDb);
   document.getElementById('tabViewBtn').classList.toggle('active', !isDb);
 
@@ -803,7 +929,7 @@ document.getElementById('addRowBtn').addEventListener('click', () => {
     id: crypto.randomUUID(),
     nome: '',
     funcao: '',
-    nivel: 4,
+    nivel: 3,
     ordem: maxOrdem + 1,
     foto_url: '',
     pendingFile: null,
@@ -817,6 +943,7 @@ document.getElementById('saveAllBtn').addEventListener('click', saveAllToSupabas
 document.getElementById('pdfBtn').addEventListener('click', async () => {
   if (document.getElementById('viewPanel').style.display === 'none') {
     switchTab('view');
+    await new Promise(r => setTimeout(r, 150));
   }
 
   const btn = document.getElementById('pdfBtn');
@@ -827,11 +954,20 @@ document.getElementById('pdfBtn').addEventListener('click', async () => {
     const element = document.getElementById('pdf-content');
     await html2pdf()
       .set({
-        margin: 0,
+        margin: [4, 3.5, 4, 3.5],
         filename: 'organograma-serra-dourada.pdf',
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
-        jsPDF: { unit: 'mm', format: 'a3', orientation: 'landscape' }
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          logging: false,
+          scrollX: 0,
+          scrollY: 0,
+          width: 1560,
+          windowWidth: 1620
+        },
+        jsPDF: { unit: 'mm', format: 'a3', orientation: 'landscape' },
+        pagebreak: { mode: 'avoid-all' }
       })
       .from(element)
       .save();
@@ -887,8 +1023,8 @@ async function init() {
   try {
     await loadData();
     document.getElementById('loading').style.display = 'none';
+    document.getElementById('viewPanel').style.display = 'block';
     renderVisualTree();
-    document.getElementById('viewPanel').style.display = 'flex';
   } catch (err) {
     document.getElementById('loading').textContent = '⚠️ Erro ao conectar no Supabase. Verifique URL e Chave.';
     console.error(err);
