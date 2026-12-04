@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organograma — Projeto Serra Dourada</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root {
+    --elecnor-blue: #004b93;
+    --elecnor-orange: #f37021;
+    --line-blue: #3b6ea5;
+    --teal: #1a9bb5;
+    --green-dark: #27ae60;
+    --red: #e74c3c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: #e8e8e8;
+    min-height: 100vh;
+    padding: 14px 20px;
+  }
+
+  /* ── TOOLBAR ── */
+  .toolbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 9px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-tab    { background: #fff; color: #333; border: 2px solid #ccc; }
+  .btn-tab.active { background: var(--elecnor-blue); color: #fff; border-color: var(--elecnor-blue); }
+  .btn-save   { background: var(--green-dark); color: #fff; }
+  .btn-add    { background: var(--teal); color: #fff; }
+  .btn-print  { background: #555; color: #fff; }
+  .btn-login  { background: #2c3e50; color: #fff; }
+  .btn-logout { background: #95a5a6; color: #fff; }
+  .btn:hover  { opacity: 0.88; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+  .loading-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #555;
+    font-size: 1.05rem;
+  }
+
+  /* ── TELA 1: BANCO DE DADOS / LANÇAMENTO TIPO PLANILHA ── */
+  .db-panel {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    padding: 20px 24px;
+    display: none;
+  }
+
+  .db-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 12px;
+  }
+
+  .db-header h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--elecnor-blue);
+    text-transform: uppercase;
+  }
+
+  .project-title-edit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #444;
+  }
+
+  .project-title-edit input {
+    padding: 6px 10px;
+    border: 1.5px solid #ccc;
+    border-radius: 5px;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 700;
+    width: 310px;
+  }
+
+  .db-table-wrap {
+    overflow-x: auto;
+  }
+
+  table.db-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  table.db-table th {
+    background: var(--elecnor-blue);
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 10px 12px;
+    text-align: left;
+  }
+
+  table.db-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: middle;
+  }
+
+  table.db-table tr:hover td {
+    background: #f8fafc;
+  }
+
+  .db-photo-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .db-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid var(--elecnor-orange);
+    background: #e2e8f0;
+    flex-shrink: 0;
+  }
+
+  .db-file-label {
+    background: #eef2f6;
+    border: 1px solid #cbd5e1;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .db-file-label:hover { background: #e2e8f0; }
+
+  .db-input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 5px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1e293b;
+  }
+  .db-input:focus { outline: none; border-color: var(--teal); }
+  .db-input.num { width: 75px; text-align: center; }
+
+  .btn-del-row {
+    background: none;
+    border: 1.5px solid var(--red);
+    color: var(--red);
+    border-radius: 5px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+  .btn-del-row:hover { background: var(--red); color: #fff; }
+
+  .db-hint {
+    margin-top: 12px;
+    font-size: 0.82rem;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 10px 14px;
+    border-radius: 6px;
+    line-height: 1.5;
+  }
+
+  /* ── TELA 2: VISUALIZAÇÃO DO ORGANOGRAMA (SAÍDA PDF A3) ── */
+  .sheet-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    display: flex;
+    justify-content: center;
+  }
+
+  #pdf-content {
+    background: #ffffff;
+    width: 1560px;
+    min-height: 1060px;
+    padding: 28px 34px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .org-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+
+  .org-header-titles h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #333;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .org-header-titles h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #555;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .brand-logo {
+    text-align: right;
+    line-height: 1;
+  }
+  .brand-logo .main-brand {
+    font-family: 'Barlow', sans-serif;
+    font-weight: 800;
+    font-size: 1.75rem;
+    color: var(--elecnor-blue);
+    letter-spacing: -0.5px;
+  }
+  .brand-logo .sub-brand {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--elecnor-orange);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Árvore Hierárquica */
+  .org-tree {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    width: 100%;
+    transform-origin: top center;
+  }
+
+  .org-level-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    padding-top: 16px;
+    width: max-content;
+  }
+
+  .org-level-row:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 95px;
+    right: 95px;
+    height: 1.8px;
+    background: var(--line-blue);
+  }
+
+  .org-level-row:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    width: 1.8px;
+    height: 24px;
+    background: var(--line-blue);
+  }
+
+  /* CARD PÍLULA AZUL + ARO LARANJA */
+  .org-card {
+    display: flex;
+    align-items: center;
+    background: var(--elecnor-blue);
+    color: #fff;
+    border-radius: 40px;
+    padding: 4px 16px 4px 4px;
+    width: 192px;
+    height: 58px;
+    position: relative;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.16);
+    flex-shrink: 0;
+  }
+
+  .org-level-row:not(:first-child) .org-card::before {
+    content: "";
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    width: 1.8px;
+    height: 16px;
+    background: var(--line-blue);
+  }
+
+  .org-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--elecnor-orange);
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .org-card-text {
+    margin-left: 9px;
+    text-align: center;
+    flex: 1;
+    overflow: hidden;
+    line-height: 1.15;
+  }
+
+  .org-card-name {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .org-card-role {
+    font-size: 0.67rem;
+    font-weight: 400;
+    color: #e2e8f0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* ── MODAL LOGIN ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 30px 26px;
+    width: 340px;
+    max-width: 90vw;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    text-align: center;
+    color: #333;
+  }
+
+  .modal-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid #ccc;
+    border-radius: 6px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.95rem;
+  }
+
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-actions .btn { flex: 1; justify-content: center; }
+  .login-error { color: var(--red); font-size: 0.85rem; text-align: center; min-height: 1.2em; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="btn btn-tab active" id="tabViewBtn">📊 Visualizar Organograma</button>
+  <button class="btn btn-tab" id="tabDbBtn" style="display:none">🗃️ Lançamento (Tabela)</button>
+  <button class="btn btn-save" id="saveAllBtn" style="display:none">💾 Salvar Alterações</button>
+  <button class="btn btn-login" id="loginBtn">🔐 Login</button>
+  <button class="btn btn-logout" id="logoutBtn" style="display:none">🚪 Sair</button>
+  <button class="btn btn-print" id="pdfBtn">📄 Gerar PDF (A3)</button>
+</div>
+
+<div id="loading" class="loading-state">Carregando organograma...</div>
+
+<!-- TELA DE LANÇAMENTO ESTILO BANCO DE DADOS -->
+<div class="db-panel" id="dbPanel">
+  <div class="db-header">
+    <h2>🗃️ Cadastro e Edição da Equipe</h2>
+    <div class="project-title-edit">
+      <label>TÍTULO DO PROJETO:</label>
+      <input type="text" id="projectTitleInput" value="PROJETO SERRA DOURADA - LOTE 1">
+    </div>
+    <button class="btn btn-add" id="addRowBtn">+ Adicionar Pessoa</button>
+  </div>
+
+  <div class="db-table-wrap">
+    <table class="db-table">
+      <thead>
+        <tr>
+          <th style="width: 190px;">Foto</th>
+          <th>Nome Completo</th>
+          <th>Função / Cargo</th>
+          <th style="width: 100px; text-align:center;">Nível (Altura)</th>
+          <th style="width: 100px; text-align:center;">Ordem (Esq→Dir)</th>
+          <th style="width: 90px; text-align:center;">Ação</th>
+        </tr>
+      </thead>
+      <tbody id="dbTableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="db-hint">
+    <strong>Como organizar os níveis:</strong>
+    <strong>Nível 1:</strong> Gerente de Projeto (Topo) &nbsp;|&nbsp;
+    <strong>Nível 2:</strong> Gerente de Obra &nbsp;|&nbsp;
+    <strong>Nível 3:</strong> Coordenadores &nbsp;|&nbsp;
+    <strong>Nível 4:</strong> Linha superior operacional &nbsp;|&nbsp;
+    <strong>Nível 5:</strong> Linha inferior operacional.
+    <br>Após editar a tabela, clique em <strong>💾 Salvar Alterações</strong> e depois em <strong>📊 Visualizar Organograma</strong> para conferir o layout.
+  </div>
+</div>
+
+<!-- TELA DE VISUALIZAÇÃO E EXPORTAÇÃO PDF A3 -->
+<div class="sheet-wrapper" id="viewPanel" style="display:none">
+  <div id="pdf-content">
+    <div class="org-header">
+      <div class="org-header-titles">
+        <h1 id="displayProjectTitle">PROJETO SERRA DOURADA - LOTE 1</h1>
+        <h2>ORGANOGRAMA</h2>
+      </div>
+      <div class="brand-logo">
+        <div class="main-brand">elecnor</div>
+        <div class="sub-brand">brasil</div>
+      </div>
+    </div>
+
+    <div class="org-tree" id="orgTree"></div>
+  </div>
+</div>
+
+<!-- MODAL DE LOGIN -->
+<div id="loginModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-title">🔐 Login</div>
+    <input type="email" id="loginEmail" class="modal-input" placeholder="Email">
+    <input type="password" id="loginPassword" class="modal-input" placeholder="Senha">
+    <div id="loginError" class="login-error"></div>
+    <div class="modal-actions">
+      <button class="btn btn-save" id="loginSubmit">Entrar</button>
+      <button class="btn btn-print" id="loginCancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://kimtrktaolhouvfkmsxj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_MF-vowuaa_Lv2EUJAmfswA_eTMuBynD';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let rowsData = [];
+let deletedIds = [];
+let projectTitle = 'PROJETO SERRA DOURADA - LOTE 1';
+let isLoggedIn = false;
+
+async function loadData() {
+  const { data: people, error } = await sb
+    .from('organograma')
+    .select('*')
+    .order('nivel', { ascending: true })
+    .order('ordem', { ascending: true });
+
+  if (error) throw error;
+
+  const { data: cfg } = await sb
+    .from('org_config')
+    .select('*')
+    .eq('key', 'titulo_projeto')
+    .single();
+
+  if (cfg?.value) {
+    projectTitle = cfg.value;
+  }
+
+  rowsData = (people || []).map(p => ({
+    id: p.id,
+    nome: p.nome,
+    funcao: p.funcao,
+    nivel: p.nivel,
+    ordem: p.ordem,
+    foto_url: p.foto_url || '',
+    pendingFile: null
+  }));
+  deletedIds = [];
+
+  document.getElementById('projectTitleInput').value = projectTitle;
+  document.getElementById('displayProjectTitle').textContent = projectTitle;
+}
+
+function renderDatabaseTable() {
+  const tbody = document.getElementById('dbTableBody');
+  tbody.innerHTML = '';
+
+  const sorted = [...rowsData].sort((a, b) => (a.nivel - b.nivel) || (a.ordem - b.ordem));
+
+  sorted.forEach(row => {
+    const tr = document.createElement('tr');
+    const avatarSrc = row.foto_url || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="%23cbd5e1"/><text x="50%" y="54%" font-size="28" text-anchor="middle" fill="%23475569">👤</text></svg>';
+
+    tr.innerHTML = `
+      <td>
+        <div class="db-photo-cell">
+          <img src="${avatarSrc}" class="db-thumb" id="thumb-${row.id}">
+          <label class="db-file-label">
+            📷 Escolher
+            <input type="file" accept="image/*" style="display:none" data-id="${row.id}" class="file-inp">
+          </label>
+        </div>
+      </td>
+      <td><input type="text" class="db-input" data-id="${row.id}" data-field="nome" value="${escapeHtml(row.nome)}" placeholder="Nome completo"></td>
+      <td><input type="text" class="db-input" data-id="${row.id}" data-field="funcao" value="${escapeHtml(row.funcao)}" placeholder="Ex: Eng. Residente"></td>
+      <td style="text-align:center;"><input type="number" class="db-input num" min="1" max="10" data-id="${row.id}" data-field="nivel" value="${row.nivel}"></td>
+      <td style="text-align:center;"><input type="number" class="db-input num" min="0" max="99" data-id="${row.id}" data-field="ordem" value="${row.ordem}"></td>
+      <td style="text-align:center;"><button class="btn-del-row" data-id="${row.id}">Excluir</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll('.db-input').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const item = rowsData.find(r => r.id === inp.dataset.id);
+      if (!item) return;
+      const field = inp.dataset.field;
+      item[field] = (field === 'nivel' || field === 'ordem') ? (parseInt(inp.value) || 0) : inp.value;
+    });
+  });
+
+  tbody.querySelectorAll('.file-inp').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const file = inp.files[0];
+      if (!file) return;
+      const item = rowsData.find(r => r.id === inp.dataset.id);
+      if (!item) return;
+      item.pendingFile = file;
+      const reader = new FileReader();
+      reader.onload = e => {
+        item.foto_url = e.target.result;
+        document.getElementById(`thumb-${item.id}`).src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  tbody.querySelectorAll('.btn-del-row').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      const idx = rowsData.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      if (!rowsData[idx].isNew) deletedIds.push(id);
+      rowsData.splice(idx, 1);
+      renderDatabaseTable();
+    });
+  });
+}
+
+function renderVisualTree() {
+  const tree = document.getElementById('orgTree');
+  tree.innerHTML = '';
+
+  const title = document.getElementById('projectTitleInput').value.trim() || 'PROJETO SERRA DOURADA - LOTE 1';
+  document.getElementById('displayProjectTitle').textContent = title;
+
+  const levels = {};
+  rowsData.forEach(p => {
+    const lvl = p.nivel || 1;
+    if (!levels[lvl]) levels[lvl] = [];
+    levels[lvl].push(p);
+  });
+
+  Object.keys(levels).map(Number).sort((a, b) => a - b).forEach(lvl => {
+    const rowDiv = document.createElement('div');
+    rowDiv.className = 'org-level-row';
+
+    levels[lvl].sort((a, b) => a.ordem - b.ordem).forEach(person => {
+      const card = document.createElement('div');
+      card.className = 'org-card';
+
+      const avatar = person.foto_url || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="%23e2e8f0"/><text x="50%" y="55%" font-size="30" text-anchor="middle" fill="%2364748b">👤</text></svg>';
+
+      card.innerHTML = `
+        <img src="${avatar}" class="org-avatar" crossorigin="anonymous">
+        <div class="org-card-text">
+          <div class="org-card-name">${escapeHtml(person.nome)}</div>
+          <div class="org-card-role">${escapeHtml(person.funcao)}</div>
+        </div>
+      `;
+      rowDiv.appendChild(card);
+    });
+
+    tree.appendChild(rowDiv);
+  });
+
+  fitTreeToSheet();
+}
+
+function fitTreeToSheet() {
+  const tree = document.getElementById('orgTree');
+  tree.style.transform = 'scale(1)';
+  const maxWidth = 1480;
+  const maxHeight = 930;
+  const w = tree.scrollWidth;
+  const h = tree.scrollHeight;
+  const scale = Math.min(1, maxWidth / w, maxHeight / h);
+  if (scale < 1) {
+    tree.style.transform = `scale(${scale.toFixed(3)})`;
+  }
+}
+
+async function saveAllToSupabase() {
+  const btn = document.getElementById('saveAllBtn');
+  btn.textContent = '⏳ Salvando...';
+  btn.disabled = true;
+
+  try {
+    const newTitle = document.getElementById('projectTitleInput').value.trim();
+    await sb.from('org_config').upsert({ key: 'titulo_projeto', value: newTitle });
+
+    if (deletedIds.length > 0) {
+      await sb.from('organograma').delete().in('id', deletedIds);
+      deletedIds = [];
+    }
+
+    for (const row of rowsData) {
+      if (!row.nome.trim()) continue;
+
+      let finalPhotoUrl = row.foto_url;
+
+      if (row.pendingFile) {
+        const ext = row.pendingFile.name.split('.').pop();
+        const fileName = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+        const { error: upErr } = await sb.storage
+          .from('fotos-organograma')
+          .upload(fileName, row.pendingFile);
+
+        if (upErr) throw upErr;
+
+        const { data: pub } = sb.storage
+          .from('fotos-organograma')
+          .getPublicUrl(fileName);
+
+        finalPhotoUrl = pub.publicUrl;
+        row.pendingFile = null;
+        row.foto_url = finalPhotoUrl;
+      }
+
+      const payload = {
+        id: row.id,
+        nome: row.nome.trim(),
+        funcao: row.funcao.trim(),
+        nivel: Number(row.nivel) || 1,
+        ordem: Number(row.ordem) || 0,
+        foto_url: finalPhotoUrl,
+        updated_at: new Date().toISOString()
+      };
+
+      const { error: dbErr } = await sb.from('organograma').upsert(payload);
+      if (dbErr) throw dbErr;
+      row.isNew = false;
+    }
+
+    renderVisualTree();
+    btn.textContent = '✅ Salvo!';
+  } catch (err) {
+    console.error(err);
+    alert('Erro ao salvar: ' + err.message);
+    btn.textContent = '❌ Erro!';
+  }
+
+  setTimeout(() => {
+    btn.textContent = '💾 Salvar Alterações';
+    btn.disabled = false;
+  }, 2200);
+}
+
+function switchTab(tab) {
+  const isDb = tab === 'db';
+  document.getElementById('dbPanel').style.display = isDb ? 'block' : 'none';
+  document.getElementById('viewPanel').style.display = isDb ? 'none' : 'flex';
+  document.getElementById('tabDbBtn').classList.toggle('active', isDb);
+  document.getElementById('tabViewBtn').classList.toggle('active', !isDb);
+
+  if (isDb) {
+    renderDatabaseTable();
+  } else {
+    renderVisualTree();
+  }
+}
+
+document.getElementById('tabViewBtn').addEventListener('click', () => switchTab('view'));
+document.getElementById('tabDbBtn').addEventListener('click', () => switchTab('db'));
+
+document.getElementById('addRowBtn').addEventListener('click', () => {
+  const maxOrdem = rowsData.reduce((m, r) => Math.max(m, r.ordem || 0), 0);
+  rowsData.push({
+    id: crypto.randomUUID(),
+    nome: '',
+    funcao: '',
+    nivel: 4,
+    ordem: maxOrdem + 1,
+    foto_url: '',
+    pendingFile: null,
+    isNew: true
+  });
+  renderDatabaseTable();
+});
+
+document.getElementById('saveAllBtn').addEventListener('click', saveAllToSupabase);
+
+document.getElementById('pdfBtn').addEventListener('click', async () => {
+  if (document.getElementById('viewPanel').style.display === 'none') {
+    switchTab('view');
+  }
+
+  const btn = document.getElementById('pdfBtn');
+  btn.textContent = '⏳ Gerando A3...';
+  btn.disabled = true;
+
+  try {
+    const element = document.getElementById('pdf-content');
+    await html2pdf()
+      .set({
+        margin: 0,
+        filename: 'organograma-serra-dourada.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: 'mm', format: 'a3', orientation: 'landscape' }
+      })
+      .from(element)
+      .save();
+  } finally {
+    btn.textContent = '📄 Gerar PDF (A3)';
+    btn.disabled = false;
+  }
+});
+
+function updateAuthUI(logged) {
+  isLoggedIn = logged;
+  document.getElementById('tabDbBtn').style.display = logged ? '' : 'none';
+  document.getElementById('saveAllBtn').style.display = logged ? '' : 'none';
+  document.getElementById('loginBtn').style.display = logged ? 'none' : '';
+  document.getElementById('logoutBtn').style.display = logged ? '' : 'none';
+  if (!logged) switchTab('view');
+}
+
+document.getElementById('loginBtn').addEventListener('click', () => {
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('loginModal').classList.add('open');
+});
+
+document.getElementById('loginCancel').addEventListener('click', () => {
+  document.getElementById('loginModal').classList.remove('open');
+});
+
+document.getElementById('loginSubmit').addEventListener('click', async () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginError');
+
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    errEl.textContent = 'Email ou senha incorretos.';
+  } else {
+    document.getElementById('loginModal').classList.remove('open');
+    switchTab('db');
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => sb.auth.signOut());
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+async function init() {
+  try {
+    await loadData();
+    document.getElementById('loading').style.display = 'none';
+    renderVisualTree();
+    document.getElementById('viewPanel').style.display = 'flex';
+  } catch (err) {
+    document.getElementById('loading').textContent = '⚠️ Erro ao conectar no Supabase. Verifique URL e Chave.';
+    console.error(err);
+  }
+
+  const { data: { session } } = await sb.auth.getSession();
+  updateAuthUI(!!session);
+  sb.auth.onAuthStateChange((_e, sess) => updateAuthUI(!!sess));
+}
+
+init();
+</script>
+</body>
+</html>
