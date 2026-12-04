@@ -6,7 +6,8 @@
 <title>Organograma — Projeto Serra Dourada</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root {
     --elecnor-blue: #004b93;
@@ -233,7 +234,7 @@
   #pdf-content {
     background: #ffffff;
     width: 1560px;
-    height: 1103px; /* Proporção matemática exata do A3 Paisagem (1560 * 297 / 420) */
+    height: 1103px;
     display: inline-flex;
     text-align: left;
     padding: 36px 44px;
@@ -243,7 +244,6 @@
     overflow: hidden;
   }
 
-  /* Modo de captura limpa sem margens ou deslocamentos de tela */
   #pdf-content.pdf-export-mode {
     box-shadow: none !important;
     margin: 0 !important;
@@ -938,7 +938,7 @@ document.getElementById('addRowBtn').addEventListener('click', () => {
 
 document.getElementById('saveAllBtn').addEventListener('click', saveAllToSupabase);
 
-// EXPORTAÇÃO PDF A3 PAISAGEM 100% ENQUADRADA (SEM DESLOCAMENTO LATERAL)
+// EXPORTAÇÃO PDF A3 PAISAGEM 100% ENQUADRADA
 document.getElementById('pdfBtn').addEventListener('click', async () => {
   if (document.getElementById('viewPanel').style.display === 'none') {
     switchTab('view');
@@ -959,14 +959,17 @@ document.getElementById('pdfBtn').addEventListener('click', async () => {
     window.scrollTo(0, 0);
     element.classList.add('pdf-export-mode');
 
-    // Captura direta do #pdf-content ignorando offsets da janela do monitor
-    const canvas = await window.html2canvas(element, {
+    const canvas = await html2canvas(element, {
       scale: 2,
       useCORS: true,
       backgroundColor: '#ffffff',
       logging: false,
       width: 1560,
       height: 1103,
+      windowWidth: 1560,
+      windowHeight: 1103,
+      x: 0,
+      y: 0,
       scrollX: 0,
       scrollY: 0,
       onclone: (clonedDoc) => {
@@ -994,7 +997,6 @@ document.getElementById('pdfBtn').addEventListener('click', async () => {
       format: 'a3'
     });
 
-    // Encaixa exatamente nos 420mm x 297mm da folha A3 Paisagem
     pdf.addImage(imgData, 'JPEG', 0, 0, 420, 297);
     pdf.save('organograma-serra-dourada.pdf');
   } catch (err) {
