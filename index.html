@@ -164,6 +164,20 @@
     flex-shrink: 0;
   }
 
+  .db-thumb-empty {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2.5px solid var(--elecnor-orange);
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+
   .db-file-label {
     background: #eef2f6;
     border: 1px solid #cbd5e1;
@@ -352,6 +366,20 @@
     flex-shrink: 0;
   }
 
+  .org-avatar-empty {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 3px solid var(--elecnor-orange);
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+
   .org-card-text {
     margin-left: 9px;
     text-align: center;
@@ -454,7 +482,7 @@
     <table class="db-table">
       <thead>
         <tr>
-          <th style="width: 190px;">Foto</th>
+          <th style="width: 165px;">Foto</th>
           <th>Nome Completo</th>
           <th>Função / Cargo</th>
           <th style="width: 100px; text-align:center;">Nível (Altura)</th>
@@ -561,12 +589,14 @@ function renderDatabaseTable() {
 
   sorted.forEach(row => {
     const tr = document.createElement('tr');
-    const avatarSrc = row.foto_url || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="%23cbd5e1"/><text x="50%" y="54%" font-size="28" text-anchor="middle" fill="%23475569">👤</text></svg>';
+    const thumbHtml = row.foto_url
+      ? `<img src="${row.foto_url}" class="db-thumb" id="thumb-${row.id}">`
+      : `<div class="db-thumb-empty" id="thumb-box-${row.id}">👤</div>`;
 
     tr.innerHTML = `
       <td>
-        <div class="db-photo-cell">
-          <img src="${avatarSrc}" class="db-thumb" id="thumb-${row.id}">
+        <div class="db-photo-cell" id="photo-cell-${row.id}">
+          ${thumbHtml}
           <label class="db-file-label">
             📷 Escolher
             <input type="file" accept="image/*" style="display:none" data-id="${row.id}" class="file-inp">
@@ -601,7 +631,17 @@ function renderDatabaseTable() {
       const reader = new FileReader();
       reader.onload = e => {
         item.foto_url = e.target.result;
-        document.getElementById(`thumb-${item.id}`).src = e.target.result;
+        const emptyBox = document.getElementById(`thumb-box-${item.id}`);
+        if (emptyBox) {
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          img.className = 'db-thumb';
+          img.id = `thumb-${item.id}`;
+          emptyBox.replaceWith(img);
+        } else {
+          const img = document.getElementById(`thumb-${item.id}`);
+          if (img) img.src = e.target.result;
+        }
       };
       reader.readAsDataURL(file);
     });
@@ -641,10 +681,12 @@ function renderVisualTree() {
       const card = document.createElement('div');
       card.className = 'org-card';
 
-      const avatar = person.foto_url || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="%23e2e8f0"/><text x="50%" y="55%" font-size="30" text-anchor="middle" fill="%2364748b">👤</text></svg>';
+      const avatarHtml = person.foto_url
+        ? `<img src="${person.foto_url}" class="org-avatar" crossorigin="anonymous">`
+        : `<div class="org-avatar-empty">👤</div>`;
 
       card.innerHTML = `
-        <img src="${avatar}" class="org-avatar" crossorigin="anonymous">
+        ${avatarHtml}
         <div class="org-card-text">
           <div class="org-card-name">${escapeHtml(person.nome)}</div>
           <div class="org-card-role">${escapeHtml(person.funcao)}</div>
