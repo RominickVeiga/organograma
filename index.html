@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Organograma — Projeto Serra Dourada</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root {
     --elecnor-blue: #004b93;
+    --banner-blue: #2e75b6;
     --elecnor-orange: #f37021;
     --line-blue: #3b6ea5;
     --teal: #1a9bb5;
@@ -237,7 +238,7 @@
     height: 1103px;
     display: inline-flex;
     text-align: left;
-    padding: 36px 44px;
+    padding: 26px 0 30px 0;
     box-shadow: 0 4px 24px rgba(0,0,0,0.15);
     flex-direction: column;
     position: relative;
@@ -249,55 +250,75 @@
     margin: 0 !important;
   }
 
-  .org-header {
+  /* CABEÇALHO CORPORATIVO IGUAL AO MODELO PPT */
+  .org-header-wrapper {
+    width: 100%;
+    flex-shrink: 0;
+    padding: 0 20px;
+    margin-bottom: 16px;
+  }
+
+  .org-header-top {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 16px;
-    flex-shrink: 0;
+    align-items: flex-end;
+    padding: 0 48px 12px 4px;
   }
 
-  .org-header-titles h1 {
-    font-family: 'Barlow Condensed', sans-serif;
+  .org-project-title {
+    font-family: 'Barlow', sans-serif;
     font-size: 1.65rem;
-    font-weight: 800;
-    color: #333;
+    font-weight: 600;
+    color: var(--elecnor-orange);
     letter-spacing: 0.5px;
     text-transform: uppercase;
+    line-height: 1.1;
   }
 
-  .org-header-titles h2 {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #555;
-    text-transform: uppercase;
-    margin-top: 2px;
+  .partner-logos {
+    display: flex;
+    align-items: center;
+    gap: 32px;
   }
 
-  .brand-logo {
-    text-align: right;
-    line-height: 1;
+  .logo-isa {
+    height: 70px;
+    width: auto;
+    object-fit: contain;
+    display: block;
   }
-  .brand-logo .main-brand {
+
+  .logo-elecnor {
+    height: 74px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  .org-blue-banner {
+    width: 100%;
+    background: var(--banner-blue);
+    height: 48px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+  }
+
+  .org-blue-banner h2 {
     font-family: 'Barlow', sans-serif;
-    font-weight: 800;
-    font-size: 1.9rem;
-    color: var(--elecnor-blue);
-    letter-spacing: -0.5px;
-  }
-  .brand-logo .sub-brand {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--elecnor-orange);
-    letter-spacing: 2px;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: #ffffff;
+    letter-spacing: 0.5px;
     text-transform: uppercase;
+    margin: 0;
   }
 
   /* Área útil da Árvore */
   .org-stage {
     flex: 1;
     width: 100%;
+    padding: 0 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -463,7 +484,7 @@
     <h2>🗃️ Cadastro e Edição da Equipe</h2>
     <div class="project-title-edit">
       <label>TÍTULO DO PROJETO:</label>
-      <input type="text" id="projectTitleInput" value="PROJETO SERRA DOURADA - LOTE 1">
+      <input type="text" id="projectTitleInput" value="PROJETO SERRA DOURADA – LOTE 1">
     </div>
     <button class="btn btn-add" id="addRowBtn">+ Adicionar Pessoa</button>
   </div>
@@ -494,14 +515,31 @@
 <!-- TELA DE VISUALIZAÇÃO E EXPORTAÇÃO PDF A3 -->
 <div class="sheet-wrapper" id="viewPanel" style="display:none">
   <div id="pdf-content">
-    <div class="org-header">
-      <div class="org-header-titles">
-        <h1 id="displayProjectTitle">PROJETO SERRA DOURADA - LOTE 1</h1>
-        <h2>ORGANOGRAMA</h2>
+    <div class="org-header-wrapper">
+      <div class="org-header-top">
+        <h1 class="org-project-title" id="displayProjectTitle">PROJETO SERRA DOURADA – LOTE 1</h1>
+
+        <div class="partner-logos">
+          <!-- 1º Esquerda: Logo ISA ENERGIA -->
+          <img
+            src="isa.png"
+            alt="ISA Energia"
+            class="logo-isa"
+            onerror="if(!this.dataset.step){this.dataset.step='1';this.src='isa.png.png';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='Captura de tela 2026-12-04 195134.png';}"
+          >
+          <!-- 2º Direita: Logo ELECNOR BRASIL -->
+          <img
+            src="elecnor.png"
+            alt="Elecnor Brasil"
+            class="logo-elecnor"
+            onerror="if(!this.dataset.step){this.dataset.step='1';this.src='elecnor.png.png';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='Captura de tela 2026-12-04 195143.png';}"
+          >
+        </div>
       </div>
-      <div class="brand-logo">
-        <div class="main-brand">elecnor</div>
-        <div class="sub-brand">brasil</div>
+
+      <!-- FAIXA AZUL CORPORATIVA -->
+      <div class="org-blue-banner">
+        <h2>ORGANOGRAMA</h2>
       </div>
     </div>
 
@@ -532,7 +570,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let rowsData = [];
 let deletedIds = [];
-let projectTitle = 'PROJETO SERRA DOURADA - LOTE 1';
+let projectTitle = 'PROJETO SERRA DOURADA – LOTE 1';
 let isLoggedIn = false;
 
 async function loadData() {
@@ -652,7 +690,7 @@ function renderVisualTree() {
   tree.style.transform = 'scale(1)';
   tree.innerHTML = '<svg id="orgLinesSvg" xmlns="http://www.w3.org/2000/svg"></svg>';
 
-  const title = document.getElementById('projectTitleInput').value.trim() || 'PROJETO SERRA DOURADA - LOTE 1';
+  const title = document.getElementById('projectTitleInput').value.trim() || 'PROJETO SERRA DOURADA – LOTE 1';
   document.getElementById('displayProjectTitle').textContent = title;
 
   const levels = {};
@@ -767,6 +805,17 @@ function drawConnectorLines(levelMeta) {
     svg.appendChild(line);
   };
 
+  const addEndCircle = (cx, cy) => {
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', cx);
+    circle.setAttribute('cy', cy);
+    circle.setAttribute('r', '4.5');
+    circle.setAttribute('fill', '#ffffff');
+    circle.setAttribute('stroke', '#444444');
+    circle.setAttribute('stroke-width', '1.8');
+    svg.appendChild(circle);
+  };
+
   const coordsByLevel = levelMeta.map(({ rowDiv, cardElements }) => {
     const rowLeft = rowDiv.offsetLeft;
     const rowTop = rowDiv.offsetTop;
@@ -824,13 +873,18 @@ function drawConnectorLines(levelMeta) {
     children.forEach(child => {
       addLine(child.cx, busY, child.cx, child.topY + 3);
     });
+
+    if (children.length >= 7) {
+      addEndCircle(busLeft, busY);
+      addEndCircle(busRight, busY);
+    }
   }
 }
 
 function fitTreeToSheet() {
   const tree = document.getElementById('orgTree');
   tree.style.transform = 'scale(1)';
-  const maxHeight = 940;
+  const maxHeight = 875;
   const h = tree.offsetHeight;
   if (h > maxHeight) {
     const scale = maxHeight / h;
