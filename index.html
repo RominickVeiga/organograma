@@ -238,7 +238,7 @@
     height: 1103px;
     display: inline-flex;
     text-align: left;
-    padding: 26px 0 30px 0;
+    padding: 24px 0 30px 0;
     box-shadow: 0 4px 24px rgba(0,0,0,0.15);
     flex-direction: column;
     position: relative;
@@ -262,7 +262,7 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    padding: 0 48px 12px 4px;
+    padding: 0 44px 12px 4px;
   }
 
   .org-project-title {
@@ -278,20 +278,18 @@
   .partner-logos {
     display: flex;
     align-items: center;
-    gap: 32px;
+    gap: 36px;
   }
 
-  .logo-isa {
-    height: 70px;
+  .logo-isa-svg {
+    height: 76px;
     width: auto;
-    object-fit: contain;
     display: block;
   }
 
-  .logo-elecnor {
-    height: 74px;
+  .logo-elecnor-svg {
+    height: 82px;
     width: auto;
-    object-fit: contain;
     display: block;
   }
 
@@ -519,21 +517,42 @@
       <div class="org-header-top">
         <h1 class="org-project-title" id="displayProjectTitle">PROJETO SERRA DOURADA – LOTE 1</h1>
 
+        <!-- LOGOS EMBUTIDAS NO CÓDIGO (NÃO QUEBRAM NUNCA) -->
         <div class="partner-logos">
-          <!-- 1º Esquerda: Logo ISA ENERGIA -->
-          <img
-            src="isa.png"
-            alt="ISA Energia"
-            class="logo-isa"
-            onerror="if(!this.dataset.step){this.dataset.step='1';this.src='isa.png.png';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='Captura de tela 2026-12-04 195134.png';}"
-          >
-          <!-- 2º Direita: Logo ELECNOR BRASIL -->
-          <img
-            src="elecnor.png"
-            alt="Elecnor Brasil"
-            class="logo-elecnor"
-            onerror="if(!this.dataset.step){this.dataset.step='1';this.src='elecnor.png.png';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='Captura de tela 2026-12-04 195143.png';}"
-          >
+          <!-- 1º ESQUERDA: ISA ENERGIA -->
+          <svg class="logo-isa-svg" viewBox="0 0 280 155" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="isaGradMain" x1="0%" y1="50%" x2="100%" y2="50%">
+                <stop offset="0%" stop-color="#009fe3"/>
+                <stop offset="32%" stop-color="#007bc4"/>
+                <stop offset="64%" stop-color="#004a99"/>
+                <stop offset="84%" stop-color="#2b195c"/>
+                <stop offset="95%" stop-color="#9e242b"/>
+                <stop offset="100%" stop-color="#df4718"/>
+              </linearGradient>
+            </defs>
+            <!-- Ponto do i -->
+            <ellipse cx="29" cy="21" rx="9.5" ry="6.2" transform="rotate(-6 29 21)" fill="#0093dd"/>
+            <!-- Traço contínuo caligráfico "isa" fiel à marca -->
+            <path d="M 24 41 C 15 68, 14 95, 25 97 C 39 99, 66 72, 86 46 C 95 33, 88 23, 79 29 C 69 36, 77 56, 89 72 C 100 87, 94 105, 76 104 C 66 103, 66 91, 78 83 C 96 71, 114 57, 130 46"
+                  fill="none" stroke="url(#isaGradMain)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Letra 'a' e onda final em degradê -->
+            <path d="M 157 38 C 138 35, 116 58, 119 79 C 121 94, 140 87, 157 54 C 155 76, 160 89, 177 86 C 201 82, 226 52, 254 55 C 261 56, 265 59, 267 61"
+                  fill="none" stroke="url(#isaGradMain)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Texto ENERGIA -->
+            <text x="162" y="142" font-family="'Barlow', Arial, sans-serif" font-weight="700" font-size="31" fill="#003380" text-anchor="middle" letter-spacing="1">ENERGIA</text>
+          </svg>
+
+          <!-- 2º DIREITA: ELECNOR BRASIL -->
+          <svg class="logo-elecnor-svg" viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+            <!-- Símbolo laranja em fita torcida da Elecnor -->
+            <path d="M 12 62 C 68 25, 132 14, 175 24 C 198 30, 198 46, 195 53 C 152 38, 86 35, 12 62 Z" fill="#f07800"/>
+            <path d="M 195 53 C 191 63, 185 74, 204 75 C 236 77, 270 65, 294 47 C 266 59, 234 61, 195 53 Z" fill="#f07800"/>
+            <!-- Nome elecnor -->
+            <text x="155" y="126" font-family="'Barlow', Arial, sans-serif" font-weight="700" font-size="78" fill="#003d7c" text-anchor="middle" letter-spacing="-1.2">elecnor</text>
+            <!-- Subtítulo brasil alinhado à direita -->
+            <text x="292" y="162" font-family="'Barlow', Arial, sans-serif" font-weight="500" font-size="33" fill="#003d7c" text-anchor="end">brasil</text>
+          </svg>
         </div>
       </div>
 
