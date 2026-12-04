@@ -222,24 +222,31 @@
     line-height: 1.5;
   }
 
-  /* ── TELA 2: VISUALIZAÇÃO DO ORGANOGRAMA (SAÍDA PDF A3 PAISAGEM) ── */
+  /* ── TELA 2: VISUALIZAÇÃO DO ORGANOGRAMA (PROPORÇÃO EXATA A3 PAISAGEM 420:297) ── */
   .sheet-wrapper {
     width: 100%;
     overflow-x: auto;
     padding-bottom: 16px;
+    text-align: center;
   }
 
   #pdf-content {
     background: #ffffff;
     width: 1560px;
-    height: 1090px;
-    margin: 0 auto;
-    padding: 32px 40px;
+    height: 1103px; /* Proporção matemática exata do A3 Paisagem (1560 * 297 / 420) */
+    display: inline-flex;
+    text-align: left;
+    padding: 36px 44px;
     box-shadow: 0 4px 24px rgba(0,0,0,0.15);
-    display: flex;
     flex-direction: column;
     position: relative;
     overflow: hidden;
+  }
+
+  /* Modo de captura limpa sem margens ou deslocamentos de tela */
+  #pdf-content.pdf-export-mode {
+    box-shadow: none !important;
+    margin: 0 !important;
   }
 
   .org-header {
@@ -299,7 +306,7 @@
 
   .org-tree {
     position: relative;
-    width: 1480px;
+    width: 1472px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -656,9 +663,9 @@ function renderVisualTree() {
   });
 
   const sortedLevelKeys = Object.keys(levels).map(Number).sort((a, b) => a - b);
-  const MAX_SAFE_WIDTH = 1450; // Largura útil segura dentro da folha A3 (1560px)
+  const MAX_SAFE_WIDTH = 1450;
   const CARD_HEIGHT = 62;
-  const STAGGER_DROP = 82; // Distância vertical entre fileira de cima e fileira de baixo
+  const STAGGER_DROP = 82;
 
   const levelMeta = [];
 
@@ -670,7 +677,6 @@ function renderVisualTree() {
     let cardWidth, stepX, rowWidth, rowHeight;
 
     if (!isStaggered) {
-      // Nível em linha simples (1 a 6 pessoas)
       cardWidth = 198;
       const gap = 24;
       stepX = cardWidth + gap;
@@ -683,8 +689,6 @@ function renderVisualTree() {
       }
       rowHeight = CARD_HEIGHT;
     } else {
-      // Nível intercalado zigue-zague (7+ pessoas) cabendo 100% na folha A3
-      // Mantém 10px de corredor livre entre dois cards de cima para passar a linha do card de baixo
       const maxStep = 104;
       stepX = Math.min(maxStep, Math.floor((MAX_SAFE_WIDTH + 10) / (count + 1)));
       cardWidth = 2 * stepX - 10;
@@ -773,7 +777,6 @@ function drawConnectorLines(levelMeta) {
     }));
   });
 
-  // Se o primeiro nível tiver mais de 1 pessoa no topo, conecta entre si
   if (coordsByLevel[0] && coordsByLevel[0].length > 1) {
     const topCards = coordsByLevel[0];
     const topBusY = topCards[0].topY - 16;
@@ -781,7 +784,6 @@ function drawConnectorLines(levelMeta) {
     topCards.forEach(c => addLine(c.cx, topBusY, c.cx, c.topY + 3));
   }
 
-  // Conecta cada nível ao nível seguinte sem nenhuma ponta solta
   for (let k = 0; k < coordsByLevel.length - 1; k++) {
     const parents = coordsByLevel[k];
     const children = coordsByLevel[k + 1];
@@ -794,13 +796,11 @@ function drawConnectorLines(levelMeta) {
     let busY;
 
     if (parents.length % 2 === 1) {
-      // Quantidade ímpar de pais (ex: 1 Gerente ou 3 no nível 2): desce do card central
       const midParent = parents[Math.floor(parents.length / 2)];
       trunkX = midParent.cx;
       busY = Math.round((prevMaxBottom + nextMinTop) / 2);
       addLine(trunkX, midParent.bottomY - 3, trunkX, busY);
     } else {
-      // Quantidade par de pais: une os dois centrais numa ponte e desce pelo meio
       const pLeft = parents[parents.length / 2 - 1];
       const pRight = parents[parents.length / 2];
       const tieY = prevMaxBottom + 15;
@@ -817,12 +817,10 @@ function drawConnectorLines(levelMeta) {
     const busLeft = Math.min(trunkX, firstChildX);
     const busRight = Math.max(trunkX, lastChildX);
 
-    // Barra horizontal principal do nível filho
     if (busRight > busLeft) {
       addLine(busLeft, busY, busRight, busY);
     }
 
-    // Hastes verticais descendo até dentro da borda de TODOS os cards filhos (altos e baixos)
     children.forEach(child => {
       addLine(child.cx, busY, child.cx, child.topY + 3);
     });
@@ -832,7 +830,7 @@ function drawConnectorLines(levelMeta) {
 function fitTreeToSheet() {
   const tree = document.getElementById('orgTree');
   tree.style.transform = 'scale(1)';
-  const maxHeight = 930;
+  const maxHeight = 940;
   const h = tree.offsetHeight;
   if (h > maxHeight) {
     const scale = maxHeight / h;
@@ -940,38 +938,72 @@ document.getElementById('addRowBtn').addEventListener('click', () => {
 
 document.getElementById('saveAllBtn').addEventListener('click', saveAllToSupabase);
 
+// EXPORTAÇÃO PDF A3 PAISAGEM 100% ENQUADRADA (SEM DESLOCAMENTO LATERAL)
 document.getElementById('pdfBtn').addEventListener('click', async () => {
   if (document.getElementById('viewPanel').style.display === 'none') {
     switchTab('view');
-    await new Promise(r => setTimeout(r, 150));
+    await new Promise(r => setTimeout(r, 200));
   }
 
   const btn = document.getElementById('pdfBtn');
   btn.textContent = '⏳ Gerando A3...';
   btn.disabled = true;
 
+  const element = document.getElementById('pdf-content');
+  const wrapper = document.getElementById('viewPanel');
+  const prevScrollX = wrapper.scrollLeft;
+  const prevWinY = window.scrollY;
+
   try {
-    const element = document.getElementById('pdf-content');
-    await html2pdf()
-      .set({
-        margin: [4, 3.5, 4, 3.5],
-        filename: 'organograma-serra-dourada.pdf',
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          logging: false,
-          scrollX: 0,
-          scrollY: 0,
-          width: 1560,
-          windowWidth: 1620
-        },
-        jsPDF: { unit: 'mm', format: 'a3', orientation: 'landscape' },
-        pagebreak: { mode: 'avoid-all' }
-      })
-      .from(element)
-      .save();
+    wrapper.scrollLeft = 0;
+    window.scrollTo(0, 0);
+    element.classList.add('pdf-export-mode');
+
+    // Captura direta do #pdf-content ignorando offsets da janela do monitor
+    const canvas = await window.html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+      width: 1560,
+      height: 1103,
+      scrollX: 0,
+      scrollY: 0,
+      onclone: (clonedDoc) => {
+        const clonedEl = clonedDoc.getElementById('pdf-content');
+        const clonedWrap = clonedDoc.getElementById('viewPanel');
+        if (clonedWrap) {
+          clonedWrap.style.textAlign = 'left';
+          clonedWrap.style.overflow = 'visible';
+          clonedWrap.style.padding = '0';
+        }
+        if (clonedEl) {
+          clonedEl.style.position = 'fixed';
+          clonedEl.style.left = '0';
+          clonedEl.style.top = '0';
+          clonedEl.style.margin = '0';
+        }
+      }
+    });
+
+    const imgData = canvas.toDataURL('image/jpeg', 0.98);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: 'a3'
+    });
+
+    // Encaixa exatamente nos 420mm x 297mm da folha A3 Paisagem
+    pdf.addImage(imgData, 'JPEG', 0, 0, 420, 297);
+    pdf.save('organograma-serra-dourada.pdf');
+  } catch (err) {
+    console.error(err);
+    alert('Erro ao gerar o PDF: ' + err.message);
   } finally {
+    element.classList.remove('pdf-export-mode');
+    wrapper.scrollLeft = prevScrollX;
+    window.scrollTo(0, prevWinY);
     btn.textContent = '📄 Gerar PDF (A3)';
     btn.disabled = false;
   }
