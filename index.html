@@ -58,11 +58,13 @@
   .btn-tab.active { background: var(--elecnor-blue); color: #fff; border-color: var(--elecnor-blue); }
   .btn-save   { background: var(--green-dark); color: #fff; }
   .btn-add    { background: var(--teal); color: #fff; }
+  .btn-undo   { background: #f8fafc; color: #1e293b; border: 1.5px solid #cbd5e1; padding: 8px 14px; }
+  .btn-undo:not(:disabled):hover { background: #e2e8f0; border-color: #94a3b8; }
   .btn-print  { background: #555; color: #fff; }
   .btn-login  { background: #2c3e50; color: #fff; }
   .btn-logout { background: #95a5a6; color: #fff; }
   .btn:hover  { opacity: 0.88; transform: translateY(-1px); }
-  .btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
 
   .loading-state {
     text-align: center;
@@ -116,7 +118,14 @@
     border-radius: 5px;
     font-family: 'Barlow', sans-serif;
     font-weight: 700;
-    width: 310px;
+    width: 290px;
+  }
+
+  .db-actions-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   .db-table-wrap { overflow-x: auto; }
@@ -485,7 +494,11 @@
       <label>TÍTULO DO PROJETO:</label>
       <input type="text" id="projectTitleInput" value="PROJETO SERRA DOURADA – LOTE 1">
     </div>
-    <button class="btn btn-add" id="addRowBtn">+ Adicionar Pessoa</button>
+    <div class="db-actions-group">
+      <button class="btn btn-undo" id="undoBtn" disabled title="Desfazer última ação (Ctrl + Z)">↩️ Desfazer</button>
+      <button class="btn btn-undo" id="redoBtn" disabled title="Refazer ação (Ctrl + Y)">↪️ Refazer</button>
+      <button class="btn btn-add" id="addRowBtn">+ Adicionar Pessoa</button>
+    </div>
   </div>
 
   <div class="db-table-wrap">
@@ -506,9 +519,8 @@
   </div>
 
   <div class="db-hint">
-    <strong>Como funciona o vínculo de Responsável:</strong>
-    Selecione na coluna <strong>Responde Para (Líder)</strong> o líder imediato de cada pessoa:
-    se o líder estiver na linha de cima, a linha desce da base da caixinha dele; se estiver na mesma linha (ex: apoio/par no mesmo nível), a linha sai direto da lateral da caixinha dele!
+    <strong>💡 Dica (Igual ao Excel):</strong>
+    Excluiu ou editou alguém sem querer? Clique na setinha <strong>↩️ Desfazer</strong> lá em cima ou aperte <strong>Ctrl + Z</strong> no teclado para voltar atrás imediatamente!
   </div>
 </div>
 
@@ -586,6 +598,105 @@ let deletedIds = [];
 let projectTitle = 'PROJETO SERRA DOURADA – LOTE 1';
 let isLoggedIn = false;
 
+// ── HISTÓRICO DE DESFAZER / REFAZER (ESTILO EXCEL CTRL+Z / CTRL+Y) ──
+let undoStack = [];
+let redoStack = [];
+const MAX_HISTORY = 40;
+
+function takeSnapshot() {
+  return {
+    projectTitle: document.getElementById('projectTitleInput').value,
+    deletedIds: [...deletedIds],
+    rowsData: rowsData.map(r => ({ ...r }))
+  };
+}
+
+function recordHistoryState() {
+  undoStack.push(takeSnapshot());
+  if (undoStack.length > MAX_HISTORY) undoStack.shift();
+  redoStack = [];
+  updateUndoRedoButtons();
+}
+
+function applySnapshot(snap) {
+  projectTitle = snap.projectTitle;
+  document.getElementById('projectTitleInput').value = projectTitle;
+  document.getElementById('displayProjectTitle').textContent = projectTitle;
+  deletedIds = [...snap.deletedIds];
+  rowsData = snap.rowsData.map(r => ({ ...r }));
+
+  if (document.getElementById('dbPanel').style.display !== 'none') {
+    renderDatabaseTable();
+  } else {
+    renderVisualTree();
+  }
+  updateUndoRedoButtons();
+}
+
+function performUndo() {
+  if (undoStack.length === 0) return;
+  redoStack.push(takeSnapshot());
+  const prevSnap = undoStack.pop();
+  applySnapshot(prevSnap);
+}
+
+function performRedo() {
+  if (redoStack.length === 0) return;
+  undoStack.push(takeSnapshot());
+  const nextSnap = redoStack.pop();
+  applySnapshot(nextSnap);
+}
+
+function updateUndoRedoButtons() {
+  const undoBtn = document.getElementById('undoBtn');
+  const redoBtn = document.getElementById('redoBtn');
+  if (undoBtn) undoBtn.disabled = undoStack.length === 0;
+  if (redoBtn) redoBtn.disabled = redoStack.length === 0;
+}
+
+document.getElementById('undoBtn').addEventListener('click', performUndo);
+document.getElementById('redoBtn').addEventListener('click', performRedo);
+
+// Atalhos globais de teclado Ctrl + Z e Ctrl + Y na aba de lançamento
+document.addEventListener('keydown', (e) => {
+  if (!isLoggedIn || document.getElementById('dbPanel').style.display === 'none') return;
+  const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+  if (!isCtrlOrCmd) return;
+
+  const key = e.key.toLowerCase();
+  if (key === 'z' && !e.shiftKey) {
+    if (undoStack.length > 0) {
+      e.preventDefault();
+      performUndo();
+    }
+  } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
+    if (redoStack.length > 0) {
+      e.preventDefault();
+      performRedo();
+    }
+  }
+});
+
+// Grava histórico ao editar o título do projeto (no foco inicial de cada edição)
+const projInputEl = document.getElementById('projectTitleInput');
+let projTitleFocusedValue = '';
+projInputEl.addEventListener('focus', () => {
+  projTitleFocusedValue = projInputEl.value;
+});
+projInputEl.addEventListener('input', () => {
+  if (projTitleFocusedValue !== null) {
+    undoStack.push({
+      projectTitle: projTitleFocusedValue,
+      deletedIds: [...deletedIds],
+      rowsData: rowsData.map(r => ({ ...r }))
+    });
+    if (undoStack.length > MAX_HISTORY) undoStack.shift();
+    redoStack = [];
+    projTitleFocusedValue = null;
+    updateUndoRedoButtons();
+  }
+});
+
 async function loadData() {
   const { data: people, error } = await sb
     .from('organograma')
@@ -616,6 +727,9 @@ async function loadData() {
     pendingFile: null
   }));
   deletedIds = [];
+  undoStack = [];
+  redoStack = [];
+  updateUndoRedoButtons();
 
   document.getElementById('projectTitleInput').value = projectTitle;
   document.getElementById('displayProjectTitle').textContent = projectTitle;
@@ -682,7 +796,21 @@ function renderDatabaseTable() {
   });
 
   tbody.querySelectorAll('.db-input').forEach(inp => {
+    let snapshotBeforeEdit = null;
+
+    inp.addEventListener('focus', () => {
+      snapshotBeforeEdit = takeSnapshot();
+    });
+
     inp.addEventListener('input', () => {
+      if (snapshotBeforeEdit) {
+        undoStack.push(snapshotBeforeEdit);
+        if (undoStack.length > MAX_HISTORY) undoStack.shift();
+        redoStack = [];
+        snapshotBeforeEdit = null;
+        updateUndoRedoButtons();
+      }
+
       const item = rowsData.find(r => r.id === inp.dataset.id);
       if (!item) return;
       const field = inp.dataset.field;
@@ -695,6 +823,7 @@ function renderDatabaseTable() {
 
   tbody.querySelectorAll('.db-select-resp').forEach(sel => {
     sel.addEventListener('change', () => {
+      recordHistoryState();
       const item = rowsData.find(r => r.id === sel.dataset.id);
       if (!item) return;
       item.responsavel_id = sel.value || '';
@@ -707,6 +836,8 @@ function renderDatabaseTable() {
       if (!file) return;
       const item = rowsData.find(r => r.id === inp.dataset.id);
       if (!item) return;
+
+      recordHistoryState();
       item.pendingFile = file;
       const reader = new FileReader();
       reader.onload = e => {
@@ -732,6 +863,8 @@ function renderDatabaseTable() {
       const id = btn.dataset.id;
       const idx = rowsData.findIndex(r => r.id === id);
       if (idx === -1) return;
+
+      recordHistoryState();
       if (!rowsData[idx].isNew) deletedIds.push(id);
       rowsData.forEach(r => {
         if (r.responsavel_id === id) r.responsavel_id = '';
@@ -770,7 +903,6 @@ function renderVisualTree() {
   const prevLevelOrderIndex = {};
 
   sortedLevelKeys.forEach((lvl, levelIdx) => {
-    // Ordena respeitando: se o responsável está em nível ACIMA, agrupa pelos líderes de cima; se está no MESMO nível, respeita a coluna "Ordem"
     const people = levels[lvl].sort((a, b) => {
       const mgrA = a.responsavel_id ? byId[a.responsavel_id] : null;
       const mgrB = b.responsavel_id ? byId[b.responsavel_id] : null;
@@ -886,7 +1018,6 @@ function drawConnectorLines(levelMeta) {
     svg.appendChild(line);
   };
 
-  // Mapeia coordenadas completas (topo, base, esquerda, direita e meio) de cada pessoa
   const nodeMap = {};
   const coordsByLevel = levelMeta.map(({ lvl, rowDiv, cardEntries }, levelIdx) => {
     const rowLeft = rowDiv.offsetLeft;
@@ -914,25 +1045,23 @@ function drawConnectorLines(levelMeta) {
     });
   });
 
-  // CASO 1: CONEXÕES DENTRO DO MESMO NÍVEL (ex: Daniel Balda no Nível 2 respondendo ao Daniel Cabariti no Nível 2)
+  // CASO 1: CONEXÕES DENTRO DO MESMO NÍVEL
   coordsByLevel.forEach((nodesInRow) => {
     let sameRowBridgeOffset = 0;
     nodesInRow.forEach(child => {
       if (!child.responsavel_id || !nodeMap[child.responsavel_id]) return;
       const mgr = nodeMap[child.responsavel_id];
-      if (mgr.levelIdx !== child.levelIdx) return; // Só trata mesmo nível aqui
+      if (mgr.levelIdx !== child.levelIdx) return;
 
       const isAdjacent = Math.abs(mgr.colIndex - child.colIndex) === 1 && Math.abs(mgr.cy - child.cy) < 5;
 
       if (isAdjacent) {
-        // Estão lado a lado na mesma linha: puxa linha reta direto da lateral da caixinha do líder para a caixinha do subordinado!
         if (mgr.cx < child.cx) {
           addLine(mgr.rightX - 2, mgr.cy, child.leftX + 2, child.cy);
         } else {
           addLine(mgr.leftX + 2, mgr.cy, child.rightX - 2, child.cy);
         }
       } else {
-        // Estão no mesmo nível, mas existe outro card no meio: faz um colchete exclusivo ligando a base/lateral dos dois sem misturar com o nível de cima
         sameRowBridgeOffset += 10;
         const bridgeY = Math.max(mgr.bottomY, child.bottomY) + 10 + sameRowBridgeOffset;
         addLine(mgr.cx, mgr.bottomY - 2, mgr.cx, bridgeY);
@@ -942,7 +1071,7 @@ function drawConnectorLines(levelMeta) {
     });
   });
 
-  // CASO 2: CONEXÕES ENTRE NÍVEIS DIFERENTES (Líder em nível superior -> Subordinados em nível inferior)
+  // CASO 2: CONEXÕES ENTRE NÍVEIS DIFERENTES
   for (let k = 1; k < coordsByLevel.length; k++) {
     const nodesInLevel = coordsByLevel[k];
     const prevLevelNodes = coordsByLevel[k - 1];
@@ -957,12 +1086,10 @@ function drawConnectorLines(levelMeta) {
       if (child.responsavel_id && nodeMap[child.responsavel_id]) {
         const candidate = nodeMap[child.responsavel_id];
         if (candidate.levelIdx === child.levelIdx) {
-          // Já foi conectado lateralmente no CASO 1! Não puxa linha de cima para ele!
           return;
         }
         manager = candidate;
       } else {
-        // Se ficou em branco num nível abaixo do topo, usa o central acima como fallback
         manager = defaultParent;
       }
 
@@ -984,17 +1111,14 @@ function drawConnectorLines(levelMeta) {
       let busY;
 
       if (groups.length === 1) {
-        // Se tem conexão lateral abaixo no mesmo nível, deixa a barra de cima um pouco mais alta e limpa
         busY = Math.round(prevMaxBottom + gapSpace * 0.46);
       } else {
         const step = (gapSpace - 12) / (groups.length + 1);
         busY = Math.round(prevMaxBottom + 6 + step * (gIdx + 1));
       }
 
-      // Desce da base exata da caixinha do líder imediato
       addLine(manager.cx, manager.bottomY - 3, manager.cx, busY);
 
-      // Barra horizontal abrangendo exclusivamente o líder e os subordinados diretos dele neste nível
       const allX = [manager.cx, ...children.map(c => c.cx)];
       const busLeft = Math.min(...allX);
       const busRight = Math.max(...allX);
@@ -1003,7 +1127,6 @@ function drawConnectorLines(levelMeta) {
         addLine(busLeft, busY, busRight, busY);
       }
 
-      // Desce até cada subordinado direto
       children.forEach(child => {
         addLine(child.cx, busY, child.cx, child.topY + 3);
       });
@@ -1031,8 +1154,10 @@ async function saveAllToSupabase() {
     const newTitle = document.getElementById('projectTitleInput').value.trim();
     await sb.from('org_config').upsert({ key: 'titulo_projeto', value: newTitle });
 
-    if (deletedIds.length > 0) {
-      await sb.from('organograma').delete().in('id', deletedIds);
+    const currentRowIds = new Set(rowsData.map(r => r.id));
+    const idsToDelete = deletedIds.filter(id => !currentRowIds.has(id));
+    if (idsToDelete.length > 0) {
+      await sb.from('organograma').delete().in('id', idsToDelete);
       deletedIds = [];
     }
 
@@ -1116,6 +1241,7 @@ document.getElementById('tabViewBtn').addEventListener('click', () => switchTab(
 document.getElementById('tabDbBtn').addEventListener('click', () => switchTab('db'));
 
 document.getElementById('addRowBtn').addEventListener('click', () => {
+  recordHistoryState();
   const maxOrdem = rowsData.reduce((m, r) => Math.max(m, r.ordem || 0), 0);
   rowsData.push({
     id: crypto.randomUUID(),
