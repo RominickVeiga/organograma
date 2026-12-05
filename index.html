@@ -106,10 +106,17 @@
   .project-title-edit {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 0.9rem;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
     font-weight: 700;
     color: #444;
+  }
+
+  .header-field-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
 
   .project-title-edit input {
@@ -118,7 +125,7 @@
     border-radius: 5px;
     font-family: 'Barlow', sans-serif;
     font-weight: 700;
-    width: 290px;
+    width: 245px;
   }
 
   .db-actions-group {
@@ -491,8 +498,14 @@
   <div class="db-header">
     <h2>🗃️ Cadastro e Edição da Equipe</h2>
     <div class="project-title-edit">
-      <label>TÍTULO DO PROJETO:</label>
-      <input type="text" id="projectTitleInput" value="PROJETO SERRA DOURADA – LOTE 1">
+      <div class="header-field-group">
+        <label for="projectTitleInput">TÍTULO DO PROJETO:</label>
+        <input type="text" id="projectTitleInput" value="PROJETO SERRA DOURADA – LOTE 1">
+      </div>
+      <div class="header-field-group">
+        <label for="panelSubtitleInput">SUBTÍTULO (FAIXA AZUL):</label>
+        <input type="text" id="panelSubtitleInput" value="ORGANOGRAMA">
+      </div>
     </div>
     <div class="db-actions-group">
       <button class="btn btn-undo" id="undoBtn" disabled title="Desfazer última ação não salva (Ctrl + Z)">↩️ Desfazer</button>
@@ -520,7 +533,7 @@
 
   <div class="db-hint">
     <strong>💡 Dica:</strong>
-    Excluiu ou editou alguém sem querer? Use <strong>↩️ Desfazer</strong> (ou <strong>Ctrl + Z</strong>) antes de salvar. Assim que você clicar em <strong>💾 Salvar Alterações</strong>, as mudanças são confirmadas e os botões de Desfazer/Refazer zeram novamente.
+    Altere o <strong>Título do Projeto</strong> ou o <strong>Subtítulo (Faixa Azul)</strong> diretamente no topo antes de salvar. Excluiu ou editou alguém sem querer? Use <strong>↩️ Desfazer</strong> (ou <strong>Ctrl + Z</strong>) antes de salvar. Assim que você clicar em <strong>💾 Salvar Alterações</strong>, as mudanças são confirmadas e os botões de Desfazer/Refazer zeram novamente.
   </div>
 </div>
 
@@ -564,7 +577,7 @@
 
       <!-- FAIXA AZUL CORPORATIVA -->
       <div class="org-blue-banner">
-        <h2>ORGANOGRAMA</h2>
+        <h2 id="displayPanelSubtitle">ORGANOGRAMA</h2>
       </div>
     </div>
 
@@ -596,6 +609,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let rowsData = [];
 let deletedIds = [];
 let projectTitle = 'PROJETO SERRA DOURADA – LOTE 1';
+let panelSubtitle = 'ORGANOGRAMA';
 let isLoggedIn = false;
 
 // ── HISTÓRICO DE DESFAZER / REFAZER (ZERA APÓS SALVAR) ──
@@ -606,6 +620,7 @@ const MAX_HISTORY = 40;
 function takeSnapshot() {
   return {
     projectTitle: document.getElementById('projectTitleInput').value,
+    panelSubtitle: document.getElementById('panelSubtitleInput').value,
     deletedIds: [...deletedIds],
     rowsData: rowsData.map(r => ({ ...r }))
   };
@@ -620,8 +635,11 @@ function recordHistoryState() {
 
 function applySnapshot(snap) {
   projectTitle = snap.projectTitle;
+  panelSubtitle = snap.panelSubtitle;
   document.getElementById('projectTitleInput').value = projectTitle;
+  document.getElementById('panelSubtitleInput').value = panelSubtitle;
   document.getElementById('displayProjectTitle').textContent = projectTitle;
+  document.getElementById('displayPanelSubtitle').textContent = panelSubtitle;
   deletedIds = [...snap.deletedIds];
   rowsData = snap.rowsData.map(r => ({ ...r }));
 
@@ -676,23 +694,27 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-const projInputEl = document.getElementById('projectTitleInput');
-let projTitleFocusedValue = '';
-projInputEl.addEventListener('focus', () => {
-  projTitleFocusedValue = projInputEl.value;
-});
-projInputEl.addEventListener('input', () => {
-  if (projTitleFocusedValue !== null) {
-    undoStack.push({
-      projectTitle: projTitleFocusedValue,
-      deletedIds: [...deletedIds],
-      rowsData: rowsData.map(r => ({ ...r }))
-    });
-    if (undoStack.length > MAX_HISTORY) undoStack.shift();
-    redoStack = [];
-    projTitleFocusedValue = null;
-    updateUndoRedoButtons();
-  }
+['projectTitleInput', 'panelSubtitleInput'].forEach(id => {
+  const inputEl = document.getElementById(id);
+  let focusedValue = null;
+  inputEl.addEventListener('focus', () => {
+    focusedValue = inputEl.value;
+  });
+  inputEl.addEventListener('input', () => {
+    if (focusedValue !== null) {
+      undoStack.push({
+        projectTitle: document.getElementById('projectTitleInput').value,
+        panelSubtitle: document.getElementById('panelSubtitleInput').value,
+        [id === 'projectTitleInput' ? 'projectTitle' : 'panelSubtitle']: focusedValue,
+        deletedIds: [...deletedIds],
+        rowsData: rowsData.map(r => ({ ...r }))
+      });
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack = [];
+      focusedValue = null;
+      updateUndoRedoButtons();
+    }
+  });
 });
 
 async function loadData() {
@@ -704,15 +726,18 @@ async function loadData() {
 
   if (error) throw error;
 
-  const { data: cfg } = await sb
+  const { data: cfgs } = await sb
     .from('org_config')
-    .select('*')
-    .eq('key', 'titulo_projeto')
-    .single();
+    .select('*');
 
-  if (cfg?.value) {
-    projectTitle = cfg.value;
-  }
+  (cfgs || []).forEach(c => {
+    if (c.key === 'titulo_projeto' && c.value) {
+      projectTitle = c.value;
+    }
+    if (c.key === 'subtitulo_painel' && c.value) {
+      panelSubtitle = c.value;
+    }
+  });
 
   rowsData = (people || []).map(p => ({
     id: p.id,
@@ -730,7 +755,9 @@ async function loadData() {
   updateUndoRedoButtons();
 
   document.getElementById('projectTitleInput').value = projectTitle;
+  document.getElementById('panelSubtitleInput').value = panelSubtitle;
   document.getElementById('displayProjectTitle').textContent = projectTitle;
+  document.getElementById('displayPanelSubtitle').textContent = panelSubtitle;
 }
 
 function buildManagerOptionsHtml(currentRow) {
@@ -879,7 +906,9 @@ function renderVisualTree() {
   tree.innerHTML = '<svg id="orgLinesSvg" xmlns="http://www.w3.org/2000/svg"></svg>';
 
   const title = document.getElementById('projectTitleInput').value.trim() || 'PROJETO SERRA DOURADA – LOTE 1';
+  const subtitle = document.getElementById('panelSubtitleInput').value.trim() || 'ORGANOGRAMA';
   document.getElementById('displayProjectTitle').textContent = title;
+  document.getElementById('displayPanelSubtitle').textContent = subtitle;
 
   const validPeople = rowsData.filter(p => p.nome && p.nome.trim() !== '');
   const byId = {};
@@ -1150,7 +1179,12 @@ async function saveAllToSupabase() {
 
   try {
     const newTitle = document.getElementById('projectTitleInput').value.trim();
-    await sb.from('org_config').upsert({ key: 'titulo_projeto', value: newTitle });
+    const newSubtitle = document.getElementById('panelSubtitleInput').value.trim() || 'ORGANOGRAMA';
+
+    await sb.from('org_config').upsert([
+      { key: 'titulo_projeto', value: newTitle },
+      { key: 'subtitulo_painel', value: newSubtitle }
+    ]);
 
     const currentRowIds = new Set(rowsData.map(r => r.id));
     const idsToDelete = deletedIds.filter(id => !currentRowIds.has(id));
@@ -1210,7 +1244,6 @@ async function saveAllToSupabase() {
     // Zera o histórico de Desfazer/Refazer assim que salvar com sucesso
     undoStack = [];
     redoStack = [];
-    projTitleFocusedValue = document.getElementById('projectTitleInput').value;
     updateUndoRedoButtons();
 
     renderVisualTree();
