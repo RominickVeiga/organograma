@@ -517,7 +517,6 @@
       <div class="org-header-top">
         <h1 class="org-project-title" id="displayProjectTitle">PROJETO SERRA DOURADA – LOTE 1</h1>
 
-        <!-- LOGOS EMBUTIDAS NO CÓDIGO (NÃO QUEBRAM NUNCA) -->
         <div class="partner-logos">
           <!-- 1º ESQUERDA: ISA ENERGIA -->
           <svg class="logo-isa-svg" viewBox="0 0 280 155" xmlns="http://www.w3.org/2000/svg">
@@ -531,26 +530,19 @@
                 <stop offset="100%" stop-color="#df4718"/>
               </linearGradient>
             </defs>
-            <!-- Ponto do i -->
             <ellipse cx="29" cy="21" rx="9.5" ry="6.2" transform="rotate(-6 29 21)" fill="#0093dd"/>
-            <!-- Traço contínuo caligráfico "isa" fiel à marca -->
             <path d="M 24 41 C 15 68, 14 95, 25 97 C 39 99, 66 72, 86 46 C 95 33, 88 23, 79 29 C 69 36, 77 56, 89 72 C 100 87, 94 105, 76 104 C 66 103, 66 91, 78 83 C 96 71, 114 57, 130 46"
                   fill="none" stroke="url(#isaGradMain)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Letra 'a' e onda final em degradê -->
             <path d="M 157 38 C 138 35, 116 58, 119 79 C 121 94, 140 87, 157 54 C 155 76, 160 89, 177 86 C 201 82, 226 52, 254 55 C 261 56, 265 59, 267 61"
                   fill="none" stroke="url(#isaGradMain)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Texto ENERGIA -->
             <text x="162" y="142" font-family="'Barlow', Arial, sans-serif" font-weight="700" font-size="31" fill="#003380" text-anchor="middle" letter-spacing="1">ENERGIA</text>
           </svg>
 
           <!-- 2º DIREITA: ELECNOR BRASIL -->
           <svg class="logo-elecnor-svg" viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
-            <!-- Símbolo laranja em fita torcida da Elecnor -->
             <path d="M 12 62 C 68 25, 132 14, 175 24 C 198 30, 198 46, 195 53 C 152 38, 86 35, 12 62 Z" fill="#f07800"/>
             <path d="M 195 53 C 191 63, 185 74, 204 75 C 236 77, 270 65, 294 47 C 266 59, 234 61, 195 53 Z" fill="#f07800"/>
-            <!-- Nome elecnor -->
             <text x="155" y="126" font-family="'Barlow', Arial, sans-serif" font-weight="700" font-size="78" fill="#003d7c" text-anchor="middle" letter-spacing="-1.2">elecnor</text>
-            <!-- Subtítulo brasil alinhado à direita -->
             <text x="292" y="162" font-family="'Barlow', Arial, sans-serif" font-weight="500" font-size="33" fill="#003d7c" text-anchor="end">brasil</text>
           </svg>
         </div>
@@ -824,17 +816,6 @@ function drawConnectorLines(levelMeta) {
     svg.appendChild(line);
   };
 
-  const addEndCircle = (cx, cy) => {
-    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    circle.setAttribute('cx', cx);
-    circle.setAttribute('cy', cy);
-    circle.setAttribute('r', '4.5');
-    circle.setAttribute('fill', '#ffffff');
-    circle.setAttribute('stroke', '#444444');
-    circle.setAttribute('stroke-width', '1.8');
-    svg.appendChild(circle);
-  };
-
   const coordsByLevel = levelMeta.map(({ rowDiv, cardElements }) => {
     const rowLeft = rowDiv.offsetLeft;
     const rowTop = rowDiv.offsetTop;
@@ -892,11 +873,6 @@ function drawConnectorLines(levelMeta) {
     children.forEach(child => {
       addLine(child.cx, busY, child.cx, child.topY + 3);
     });
-
-    
-      addEndCircle(busLeft, busY);
-      addEndCircle(busRight, busY);
-    }
   }
 }
 
