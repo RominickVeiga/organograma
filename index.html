@@ -611,7 +611,7 @@
     border: 1.5px solid #cbd5e1;
     border-radius: 6px;
     background: #ffffff;
-    padding: 10px 18px 8px 18px;
+    padding: 10px 14px 8px 14px;
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -782,7 +782,7 @@
 </div>
 
 <!-- =========================================================
-     ABA LANÇAMENTO 2: HISTOGRAMA & EFETIVO (COLUNAS E CORES LIVRES)
+     ABA LANÇAMENTO 2: HISTOGRAMA & EFETIVO
      ========================================================= -->
 <div class="db-panel" id="dbPanelHist">
   <div class="db-header">
@@ -794,7 +794,6 @@
     </div>
   </div>
 
-  <!-- CONFIGURAÇÕES GERAIS E CORES DO HISTOGRAMA -->
   <div class="hist-settings-grid">
     <div class="hist-cfg-item">
       <label>Título do Projeto (Laranja):</label>
@@ -840,7 +839,6 @@
     </div>
   </div>
 
-  <!-- GERENCIADOR DE COLUNAS / DISCIPLINAS (NOME + COR + ORDEM) -->
   <div class="cols-manager-box">
     <div class="cols-manager-top">
       <h3>🎨 Colunas / Categorias do Efetivo (Edite Nome, Cor ou Adicione Colunas)</h3>
@@ -849,7 +847,6 @@
     <div class="cols-pills-list" id="histColsPills"></div>
   </div>
 
-  <!-- TABELA DE PERÍODOS E QUANTIDADES -->
   <div class="db-table-wrap">
     <table class="db-table" id="histDataTable">
       <thead id="histTableHead"></thead>
@@ -920,7 +917,7 @@
       <div class="chart-card-box" id="histTopCardBox">
         <div class="chart-card-title" id="displayHistTopTitle">Histograma MO</div>
         <div class="chart-svg-wrap">
-          <svg id="histTopSvg" viewBox="0 0 1430 330" xmlns="http://www.w3.org/2000/svg"></svg>
+          <svg id="histTopSvg" viewBox="0 0 1460 330" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
         <div class="chart-legend-row" id="histTopLegend"></div>
       </div>
@@ -928,7 +925,7 @@
       <div class="chart-card-box" id="histBottomCardBox">
         <div class="chart-card-title" id="displayHistBottomTitle" style="color:#52525b; letter-spacing:0.6px;">EFETIVO</div>
         <div class="chart-svg-wrap">
-          <svg id="histBottomSvg" viewBox="0 0 1430 340" xmlns="http://www.w3.org/2000/svg"></svg>
+          <svg id="histBottomSvg" viewBox="0 0 1460 340" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
         <div class="chart-legend-row" id="histBottomLegend"></div>
       </div>
@@ -955,8 +952,8 @@ const SUPABASE_URL = 'https://kimtrktaolhouvfkmsxj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_MF-vowuaa_Lv2EUJAmfswA_eTMuBynD';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let activeModule = 'organograma'; // 'organograma' | 'histograma'
-let currentTab = 'view';          // 'view' | 'db'
+let activeModule = 'organograma';
+let currentTab = 'view';
 let isLoggedIn = false;
 
 // ── ESTADO DO ORGANOGRAMA ──
@@ -1917,7 +1914,7 @@ document.getElementById('addHistPeriodBtn').addEventListener('click', () => {
   renderHistTable();
 });
 
-// ── RENDERIZAÇÃO DOS 2 GRÁFICOS SVG NA FOLHA A3 ──
+// ── RENDERIZAÇÃO DOS 2 GRÁFICOS SVG NA FOLHA A3 (AJUSTADOS) ──
 function getContrastTextColor(hex) {
   const clean = String(hex || '#333333').replace('#', '');
   if (clean.length !== 6) return '#1e293b';
@@ -1925,7 +1922,7 @@ function getContrastTextColor(hex) {
   const g = parseInt(clean.slice(2, 4), 16);
   const b = parseInt(clean.slice(4, 6), 16);
   const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-  return yiq >= 155 ? '#1e293b' : '#ffffff';
+  return yiq >= 165 ? '#1e293b' : '#ffffff';
 }
 
 function renderHistogramSheet() {
@@ -1945,14 +1942,15 @@ function renderHistogramSheet() {
     .filter(r => r.periodo && r.periodo.trim() !== '')
     .sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
 
-  const svgHeight = mode === 'both' ? 325 : 700;
+  const svgHeight = mode === 'both' ? 328 : 700;
   renderTopHistogramChart(validRows, svgHeight);
   renderBottomStackedChart(validRows, svgHeight);
 }
 
+// GRÁFICO 1: HISTOGRAMA MO (COLUNAS MAIS LARGAS + SEM LINHAS NOS RÓTULOS)
 function renderTopHistogramChart(validRows, H) {
   const svg = document.getElementById('histTopSvg');
-  const W = 1430;
+  const W = 1460;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = '';
 
@@ -1963,7 +1961,6 @@ function renderTopHistogramChart(validRows, H) {
     return node;
   };
 
-  // Filtra meses que tenham Previsto preenchido ou Real Manual preenchido
   const items = [];
   validRows.forEach(r => {
     const hasPrev = r.previsto !== '' && r.previsto !== null && r.previsto !== undefined && !isNaN(r.previsto);
@@ -1993,37 +1990,35 @@ function renderTopHistogramChart(validRows, H) {
 
   if (items.length === 0) return;
 
-  const padL = 32, padR = 24, padT = 34, padB = 48;
+  const padL = 12, padR = 12, padT = 26, padB = 46;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const baseY = padT + plotH;
 
-  const maxVal = Math.max(10, ...items.map(i => Math.max(i.prevVal || 0, i.realVal || 0))) * 1.12;
+  const maxVal = Math.max(10, ...items.map(i => Math.max(i.prevVal || 0, i.realVal || 0))) * 1.10;
 
   svg.appendChild(el('line', {
     x1: padL, y1: baseY, x2: W - padR, y2: baseY,
     stroke: '#cbd5e1', 'stroke-width': '1.5'
   }));
 
-  const stepW = Math.min(72, plotW / items.length);
+  // Usa toda a largura disponível com barras bem mais largas
+  const stepW = Math.min(86, plotW / items.length);
   const totalUsedW = stepW * items.length;
   const startX = padL + (plotW - totalUsedW) / 2;
-  const barW = Math.min(24, Math.max(8, Math.floor(stepW * 0.36)));
-  const gap = Math.max(2, Math.floor(stepW * 0.06));
-  const numFontSize = items.length > 24 ? '10.5' : '12';
+  const gap = 2;
+  const barW = Math.min(34, Math.max(11, Math.floor((stepW - 8) / 2)));
+  const numFontSize = items.length > 26 ? '9.8' : '11.5';
 
   items.forEach((item, idx) => {
     const cx = startX + idx * stepW + stepW / 2;
     const hasP = item.prevVal !== null;
     const hasR = item.realVal !== null && item.realVal > 0;
 
-    let pTopY = baseY;
-    let rTopY = baseY;
-
     if (hasP) {
-      const pH = Math.max(1, (item.prevVal / maxVal) * plotH);
+      const pH = Math.max(1.5, (item.prevVal / maxVal) * plotH);
       const pX = hasR ? (cx - barW - gap / 2) : (cx - barW / 2);
-      pTopY = baseY - pH;
+      const pTopY = baseY - pH;
 
       svg.appendChild(el('rect', {
         x: pX, y: pTopY, width: barW, height: pH,
@@ -2031,12 +2026,12 @@ function renderTopHistogramChart(validRows, H) {
       }));
 
       const t = el('text', {
-        x: pX + barW / 2,
-        y: pTopY - 6,
+        x: pX + barW / 2 - (hasR ? 1 : 0),
+        y: pTopY - 4,
         'text-anchor': 'middle',
-        'font-family': 'Barlow, sans-serif',
+        'font-family': 'Barlow Condensed, Barlow, sans-serif',
         'font-size': numFontSize,
-        'font-weight': '600',
+        'font-weight': '700',
         fill: '#1e293b'
       });
       t.textContent = item.prevVal;
@@ -2044,33 +2039,23 @@ function renderTopHistogramChart(validRows, H) {
     }
 
     if (hasR) {
-      const rH = Math.max(1, (item.realVal / maxVal) * plotH);
+      const rH = Math.max(1.5, (item.realVal / maxVal) * plotH);
       const rX = hasP ? (cx + gap / 2) : (cx - barW / 2);
-      rTopY = baseY - rH;
+      const rTopY = baseY - rH;
 
       svg.appendChild(el('rect', {
         x: rX, y: rTopY, width: barW, height: rH,
         fill: histCfg.realColor || '#ed7d31', rx: '1.5'
       }));
 
-      // Evita sobreposição quando Previsto e Real têm alturas quase idênticas
-      let labelY = rTopY - 6;
-      if (hasP && Math.abs(pTopY - rTopY) < 11) {
-        labelY = Math.min(pTopY, rTopY) - 17;
-        svg.appendChild(el('line', {
-          x1: rX + barW / 2, y1: rTopY - 1,
-          x2: rX + barW / 2, y2: labelY + 3,
-          stroke: '#94a3b8', 'stroke-width': '0.9'
-        }));
-      }
-
+      // Sem linhas verticais: número fica direto logo acima de sua própria barra
       const t = el('text', {
-        x: rX + barW / 2,
-        y: labelY,
+        x: rX + barW / 2 + (hasP ? 1 : 0),
+        y: rTopY - 4,
         'text-anchor': 'middle',
-        'font-family': 'Barlow, sans-serif',
+        'font-family': 'Barlow Condensed, Barlow, sans-serif',
         'font-size': numFontSize,
-        'font-weight': '600',
+        'font-weight': '700',
         fill: '#334155'
       });
       t.textContent = item.realVal;
@@ -2092,9 +2077,10 @@ function renderTopHistogramChart(validRows, H) {
   });
 }
 
+// GRÁFICO 2: EFETIVO EMPILHADO (NÚMEROS SEMPRE NA PRÓPRIA FAIXA DE COR + BARRAS LARGAS)
 function renderBottomStackedChart(validRows, H) {
   const svg = document.getElementById('histBottomSvg');
-  const W = 1430;
+  const W = 1460;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = '';
 
@@ -2113,7 +2099,6 @@ function renderBottomStackedChart(validRows, H) {
     </span>
   `).join('');
 
-  // Filtra períodos que possuem pelo menos 1 coluna com quantidade > 0
   const stackedItems = [];
   validRows.forEach(r => {
     const { sum, hasAny } = getRowCategoriesSum(r);
@@ -2124,22 +2109,22 @@ function renderBottomStackedChart(validRows, H) {
 
   if (stackedItems.length === 0) return;
 
-  const padL = 62, padR = 28, padT = 28, padB = 48;
+  const padL = 48, padR = 16, padT = 22, padB = 46;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const baseY = padT + plotH;
 
-  // Rótulo vertical do Eixo Y (NÚM. TRABALHADORES)
+  // Rótulo vertical do Eixo Y
   const yCenter = padT + plotH / 2;
   const yTitle = el('text', {
-    x: 22,
+    x: 18,
     y: yCenter,
     'text-anchor': 'middle',
     'font-family': 'Barlow, sans-serif',
     'font-size': '13',
     'font-weight': '600',
     fill: '#52525b',
-    transform: `rotate(-90 22 ${yCenter})`
+    transform: `rotate(-90 18 ${yCenter})`
   });
   yTitle.textContent = histCfg.yAxisLabel || 'NÚM. TRABALHADORES';
   svg.appendChild(yTitle);
@@ -2149,72 +2134,81 @@ function renderBottomStackedChart(validRows, H) {
     stroke: '#cbd5e1', 'stroke-width': '1.5'
   }));
 
-  const maxTotal = Math.max(10, ...stackedItems.map(s => s.total)) * 1.12;
-  const stepW = Math.min(76, plotW / stackedItems.length);
+  const maxTotal = Math.max(10, ...stackedItems.map(s => s.total)) * 1.07;
+  const stepW = Math.min(88, plotW / stackedItems.length);
   const totalUsedW = stepW * stackedItems.length;
   const startX = padL + (plotW - totalUsedW) / 2;
-  const barW = Math.min(48, Math.max(16, Math.floor(stepW * 0.66)));
+  const barW = Math.min(58, Math.max(20, Math.floor(stepW * 0.70)));
 
   stackedItems.forEach(({ row }, idx) => {
     const cx = startX + idx * stepW + stepW / 2;
     const barX = cx - barW / 2;
     let currentBottomY = baseY;
-    const tinyLabelsOutside = [];
 
+    // Coleta os segmentos ativos desse mês na ordem das colunas
+    const activeSegs = [];
     histColumns.forEach(col => {
       const rawVal = row.valores ? row.valores[col.id] : '';
       const val = (rawVal !== '' && rawVal !== null && rawVal !== undefined && !isNaN(rawVal)) ? Number(rawVal) : 0;
-      if (val <= 0) return;
+      if (val > 0) activeSegs.push({ col, val });
+    });
 
-      const segH = Math.max(1.5, (val / maxTotal) * plotH);
+    const segRects = [];
+    activeSegs.forEach((seg) => {
+      const segH = Math.max(1.5, (seg.val / maxTotal) * plotH);
       const segY = currentBottomY - segH;
 
       svg.appendChild(el('rect', {
         x: barX, y: segY, width: barW, height: segH,
-        fill: col.cor || '#4e859c'
+        fill: seg.col.cor || '#4e859c'
       }));
 
-      if (segH >= 14) {
-        const txt = el('text', {
-          x: cx,
-          y: segY + segH / 2 + 4,
-          'text-anchor': 'middle',
-          'font-family': 'Barlow, sans-serif',
-          'font-size': '11.5',
-          'font-weight': '700',
-          fill: getContrastTextColor(col.cor)
-        });
-        txt.textContent = val;
-        svg.appendChild(txt);
-      } else {
-        tinyLabelsOutside.push({ val, midY: segY + segH / 2 });
-      }
-
+      segRects.push({ ...seg, segY, segH });
       currentBottomY = segY;
     });
 
-    // Rótulos externos empilhados caso alguma fatia seja fina demais (ex: 8, 13, 2)
-    tinyLabelsOutside.forEach((tiny, tIdx) => {
-      const outY = currentBottomY - 6 - tIdx * 13;
-      svg.appendChild(el('line', {
-        x1: cx, y1: tiny.midY,
-        x2: cx, y2: outY + 3,
-        stroke: '#94a3b8', 'stroke-width': '0.9'
-      }));
+    // Desenha os números SEMPRE no próprio local da sua cor (por cima das barras)
+    segRects.forEach((s, sIdx) => {
+      const isTopMost = (sIdx === segRects.length - 1);
+
+      // Só se for a última fatia do topo e minúscula (< 7px, ex: valor 2), encosta imediatamente acima da própria cor
+      if (s.segH < 6.5 && isTopMost) {
+        const txt = el('text', {
+          x: cx,
+          y: s.segY - 2.5,
+          'text-anchor': 'middle',
+          'font-family': 'Barlow, sans-serif',
+          'font-size': '9.5',
+          'font-weight': '800',
+          fill: '#1e293b'
+        });
+        txt.textContent = s.val;
+        svg.appendChild(txt);
+        return;
+      }
+
+      // Fonte adaptativa proporcional à altura da faixa para ficar exatamente dentro da cor
+      let fSize = 11.5;
+      if (s.segH < 9) fSize = 7.8;
+      else if (s.segH < 12) fSize = 9;
+      else if (s.segH < 15) fSize = 10.2;
+
+      const centerTextY = s.segY + s.segH / 2 + fSize * 0.34;
+      const textFill = getContrastTextColor(s.col.cor);
+
       const txt = el('text', {
         x: cx,
-        y: outY,
+        y: centerTextY,
         'text-anchor': 'middle',
         'font-family': 'Barlow, sans-serif',
-        'font-size': '11',
+        'font-size': String(fSize),
         'font-weight': '700',
-        fill: '#334155'
+        fill: textFill
       });
-      txt.textContent = tiny.val;
+      txt.textContent = s.val;
       svg.appendChild(txt);
     });
 
-    // Tick e mês inclinado no eixo X
     svg.appendChild(el('line', {
       x1: cx - stepW / 2, y1: baseY,
       x2: cx - stepW / 2, y2: baseY + 5,
@@ -2317,7 +2311,6 @@ async function saveAllToSupabase() {
     const newOrgSub = (document.getElementById('panelSubtitleInput').value || '').trim() || 'ORGANOGRAMA';
     const newHistSub = (histSubtitle || '').trim() || 'HISTOGRAMA — MÃO DE OBRA E EFETIVO';
 
-    // Salva configurações de ambos os painéis + dados completos do Histograma em org_config
     const { error: cfgErr } = await sb.from('org_config').upsert([
       { key: 'titulo_projeto', value: newTitle },
       { key: 'subtitulo_painel', value: newOrgSub },
@@ -2328,7 +2321,6 @@ async function saveAllToSupabase() {
     ]);
     if (cfgErr) throw cfgErr;
 
-    // Salva alterações da equipe do Organograma se houver
     const currentRowIds = new Set(rowsData.map(r => r.id));
     const idsToDelete = deletedIds.filter(id => !currentRowIds.has(id));
     if (idsToDelete.length > 0) {
