@@ -495,8 +495,8 @@
       <input type="text" id="projectTitleInput" value="PROJETO SERRA DOURADA – LOTE 1">
     </div>
     <div class="db-actions-group">
-      <button class="btn btn-undo" id="undoBtn" disabled title="Desfazer última ação (Ctrl + Z)">↩️ Desfazer</button>
-      <button class="btn btn-undo" id="redoBtn" disabled title="Refazer ação (Ctrl + Y)">↪️ Refazer</button>
+      <button class="btn btn-undo" id="undoBtn" disabled title="Desfazer última ação não salva (Ctrl + Z)">↩️ Desfazer</button>
+      <button class="btn btn-undo" id="redoBtn" disabled title="Refazer ação não salva (Ctrl + Y)">↪️ Refazer</button>
       <button class="btn btn-add" id="addRowBtn">+ Adicionar Pessoa</button>
     </div>
   </div>
@@ -519,8 +519,8 @@
   </div>
 
   <div class="db-hint">
-    <strong>💡 Dica (Igual ao Excel):</strong>
-    Excluiu ou editou alguém sem querer? Clique na setinha <strong>↩️ Desfazer</strong> lá em cima ou aperte <strong>Ctrl + Z</strong> no teclado para voltar atrás imediatamente!
+    <strong>💡 Dica:</strong>
+    Excluiu ou editou alguém sem querer? Use <strong>↩️ Desfazer</strong> (ou <strong>Ctrl + Z</strong>) antes de salvar. Assim que você clicar em <strong>💾 Salvar Alterações</strong>, as mudanças são confirmadas e os botões de Desfazer/Refazer zeram novamente.
   </div>
 </div>
 
@@ -598,7 +598,7 @@ let deletedIds = [];
 let projectTitle = 'PROJETO SERRA DOURADA – LOTE 1';
 let isLoggedIn = false;
 
-// ── HISTÓRICO DE DESFAZER / REFAZER (ESTILO EXCEL CTRL+Z / CTRL+Y) ──
+// ── HISTÓRICO DE DESFAZER / REFAZER (ZERA APÓS SALVAR) ──
 let undoStack = [];
 let redoStack = [];
 const MAX_HISTORY = 40;
@@ -657,7 +657,6 @@ function updateUndoRedoButtons() {
 document.getElementById('undoBtn').addEventListener('click', performUndo);
 document.getElementById('redoBtn').addEventListener('click', performRedo);
 
-// Atalhos globais de teclado Ctrl + Z e Ctrl + Y na aba de lançamento
 document.addEventListener('keydown', (e) => {
   if (!isLoggedIn || document.getElementById('dbPanel').style.display === 'none') return;
   const isCtrlOrCmd = e.ctrlKey || e.metaKey;
@@ -677,7 +676,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Grava histórico ao editar o título do projeto (no foco inicial de cada edição)
 const projInputEl = document.getElementById('projectTitleInput');
 let projTitleFocusedValue = '';
 projInputEl.addEventListener('focus', () => {
@@ -1158,8 +1156,8 @@ async function saveAllToSupabase() {
     const idsToDelete = deletedIds.filter(id => !currentRowIds.has(id));
     if (idsToDelete.length > 0) {
       await sb.from('organograma').delete().in('id', idsToDelete);
-      deletedIds = [];
     }
+    deletedIds = [];
 
     const validRows = rowsData.filter(r => r.nome && r.nome.trim() !== '');
 
@@ -1208,6 +1206,12 @@ async function saveAllToSupabase() {
         .eq('id', row.id);
       if (relErr) throw relErr;
     }
+
+    // Zera o histórico de Desfazer/Refazer assim que salvar com sucesso
+    undoStack = [];
+    redoStack = [];
+    projTitleFocusedValue = document.getElementById('projectTitleInput').value;
+    updateUndoRedoButtons();
 
     renderVisualTree();
     btn.textContent = '✅ Salvo!';
