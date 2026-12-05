@@ -507,7 +507,8 @@
 
   <div class="db-hint">
     <strong>Como funciona o vínculo de Responsável:</strong>
-    Selecione na coluna <strong>Responde Para (Líder)</strong> a quem cada pessoa se reporta (apenas pessoas cadastradas no organograma aparecem na lista; quem está no topo fica como <em>— Topo / Sem superior —</em>). O organograma puxará as linhas diretamente do líder escolhido, não importando se ele está no meio ou nos cantos!
+    Selecione na coluna <strong>Responde Para (Líder)</strong> o líder imediato de cada pessoa:
+    se o líder estiver na linha de cima, a linha desce da base da caixinha dele; se estiver na mesma linha (ex: apoio/par no mesmo nível), a linha sai direto da lateral da caixinha dele!
   </div>
 </div>
 
@@ -732,7 +733,6 @@ function renderDatabaseTable() {
       const idx = rowsData.findIndex(r => r.id === id);
       if (idx === -1) return;
       if (!rowsData[idx].isNew) deletedIds.push(id);
-      // Limpa responsavel_id de quem respondia para a pessoa excluída
       rowsData.forEach(r => {
         if (r.responsavel_id === id) r.responsavel_id = '';
       });
@@ -751,6 +751,9 @@ function renderVisualTree() {
   document.getElementById('displayProjectTitle').textContent = title;
 
   const validPeople = rowsData.filter(p => p.nome && p.nome.trim() !== '');
+  const byId = {};
+  validPeople.forEach(p => { byId[p.id] = p; });
+
   const levels = {};
   validPeople.forEach(p => {
     const lvl = p.nivel || 1;
@@ -764,14 +767,22 @@ function renderVisualTree() {
   const STAGGER_DROP = 82;
 
   const levelMeta = [];
-  const prevLevelOrderIndex = {}; // Guarda a posição da esq->dir dos líderes para agrupar subordinados abaixo deles
+  const prevLevelOrderIndex = {};
 
   sortedLevelKeys.forEach((lvl, levelIdx) => {
-    // Ordena agrupando pelos líderes da esquerda para a direita (para não cruzar linhas), depois pela ordem manual
+    // Ordena respeitando: se o responsável está em nível ACIMA, agrupa pelos líderes de cima; se está no MESMO nível, respeita a coluna "Ordem"
     const people = levels[lvl].sort((a, b) => {
-      const pa = a.responsavel_id && prevLevelOrderIndex[a.responsavel_id] !== undefined ? prevLevelOrderIndex[a.responsavel_id] : 9999;
-      const pb = b.responsavel_id && prevLevelOrderIndex[b.responsavel_id] !== undefined ? prevLevelOrderIndex[b.responsavel_id] : 9999;
-      if (pa !== pb) return pa - pb;
+      const mgrA = a.responsavel_id ? byId[a.responsavel_id] : null;
+      const mgrB = b.responsavel_id ? byId[b.responsavel_id] : null;
+
+      const pa = (mgrA && mgrA.nivel < lvl && prevLevelOrderIndex[mgrA.id] !== undefined)
+        ? prevLevelOrderIndex[mgrA.id]
+        : -1;
+      const pb = (mgrB && mgrB.nivel < lvl && prevLevelOrderIndex[mgrB.id] !== undefined)
+        ? prevLevelOrderIndex[mgrB.id]
+        : -1;
+
+      if (pa !== -1 && pb !== -1 && pa !== pb) return pa - pb;
       return (a.ordem || 0) - (b.ordem || 0);
     });
 
@@ -838,7 +849,7 @@ function renderVisualTree() {
       `;
 
       rowDiv.appendChild(card);
-      cardEntries.push({ person, card });
+      cardEntries.push({ person, card, colIndex: idx });
     });
 
     tree.appendChild(rowDiv);
@@ -875,40 +886,85 @@ function drawConnectorLines(levelMeta) {
     svg.appendChild(line);
   };
 
-  // Mapeia coordenadas absolutas de todas as pessoas na árvore pelo ID
+  // Mapeia coordenadas completas (topo, base, esquerda, direita e meio) de cada pessoa
   const nodeMap = {};
-  const coordsByLevel = levelMeta.map(({ lvl, rowDiv, cardEntries }) => {
+  const coordsByLevel = levelMeta.map(({ lvl, rowDiv, cardEntries }, levelIdx) => {
     const rowLeft = rowDiv.offsetLeft;
     const rowTop = rowDiv.offsetTop;
-    return cardEntries.map(({ person, card }) => {
+    return cardEntries.map(({ person, card, colIndex }) => {
+      const leftX = rowLeft + card.offsetLeft;
+      const rightX = leftX + card.offsetWidth;
+      const topY = rowTop + card.offsetTop;
+      const bottomY = topY + card.offsetHeight;
       const info = {
         id: person.id,
         responsavel_id: person.responsavel_id || '',
         nivel: lvl,
-        cx: rowLeft + card.offsetLeft + card.offsetWidth / 2,
-        topY: rowTop + card.offsetTop,
-        bottomY: rowTop + card.offsetTop + card.offsetHeight
+        levelIdx,
+        colIndex,
+        leftX,
+        rightX,
+        cx: (leftX + rightX) / 2,
+        cy: (topY + bottomY) / 2,
+        topY,
+        bottomY
       };
       nodeMap[person.id] = info;
       return info;
     });
   });
 
-  // Para cada nível a partir do segundo, conecta subordinados aos seus respectivos responsáveis reais
+  // CASO 1: CONEXÕES DENTRO DO MESMO NÍVEL (ex: Daniel Balda no Nível 2 respondendo ao Daniel Cabariti no Nível 2)
+  coordsByLevel.forEach((nodesInRow) => {
+    let sameRowBridgeOffset = 0;
+    nodesInRow.forEach(child => {
+      if (!child.responsavel_id || !nodeMap[child.responsavel_id]) return;
+      const mgr = nodeMap[child.responsavel_id];
+      if (mgr.levelIdx !== child.levelIdx) return; // Só trata mesmo nível aqui
+
+      const isAdjacent = Math.abs(mgr.colIndex - child.colIndex) === 1 && Math.abs(mgr.cy - child.cy) < 5;
+
+      if (isAdjacent) {
+        // Estão lado a lado na mesma linha: puxa linha reta direto da lateral da caixinha do líder para a caixinha do subordinado!
+        if (mgr.cx < child.cx) {
+          addLine(mgr.rightX - 2, mgr.cy, child.leftX + 2, child.cy);
+        } else {
+          addLine(mgr.leftX + 2, mgr.cy, child.rightX - 2, child.cy);
+        }
+      } else {
+        // Estão no mesmo nível, mas existe outro card no meio: faz um colchete exclusivo ligando a base/lateral dos dois sem misturar com o nível de cima
+        sameRowBridgeOffset += 10;
+        const bridgeY = Math.max(mgr.bottomY, child.bottomY) + 10 + sameRowBridgeOffset;
+        addLine(mgr.cx, mgr.bottomY - 2, mgr.cx, bridgeY);
+        addLine(mgr.cx, bridgeY, child.cx, bridgeY);
+        addLine(child.cx, bridgeY, child.cx, child.bottomY - 2);
+      }
+    });
+  });
+
+  // CASO 2: CONEXÕES ENTRE NÍVEIS DIFERENTES (Líder em nível superior -> Subordinados em nível inferior)
   for (let k = 1; k < coordsByLevel.length; k++) {
-    const childrenInLevel = coordsByLevel[k];
+    const nodesInLevel = coordsByLevel[k];
     const prevLevelNodes = coordsByLevel[k - 1];
-    if (!childrenInLevel.length || !prevLevelNodes.length) continue;
+    if (!nodesInLevel.length || !prevLevelNodes.length) continue;
 
-    // Descobre um responsável padrão caso alguém ainda não tenha responsavel_id preenchido no banco
     const defaultParent = prevLevelNodes[Math.floor(prevLevelNodes.length / 2)];
-
-    // Agrupa filhos deste nível por responsável
     const groupsByManager = new Map();
-    childrenInLevel.forEach(child => {
-      const manager = (child.responsavel_id && nodeMap[child.responsavel_id])
-        ? nodeMap[child.responsavel_id]
-        : defaultParent;
+
+    nodesInLevel.forEach(child => {
+      let manager = null;
+
+      if (child.responsavel_id && nodeMap[child.responsavel_id]) {
+        const candidate = nodeMap[child.responsavel_id];
+        if (candidate.levelIdx === child.levelIdx) {
+          // Já foi conectado lateralmente no CASO 1! Não puxa linha de cima para ele!
+          return;
+        }
+        manager = candidate;
+      } else {
+        // Se ficou em branco num nível abaixo do topo, usa o central acima como fallback
+        manager = defaultParent;
+      }
 
       if (!manager) return;
       if (!groupsByManager.has(manager.id)) {
@@ -918,25 +974,27 @@ function drawConnectorLines(levelMeta) {
     });
 
     const prevMaxBottom = Math.max(...prevLevelNodes.map(p => p.bottomY));
-    const nextMinTop = Math.min(...childrenInLevel.map(c => c.topY));
+    const nextMinTop = Math.min(...nodesInLevel.map(c => c.topY));
+    const gapSpace = nextMinTop - prevMaxBottom;
+
     const groups = Array.from(groupsByManager.values()).sort((a, b) => a.manager.cx - b.manager.cx);
 
-    // Se houver múltiplos líderes puxando linhas para este mesmo nível, escalona levemente a altura da barra horizontal para nunca sobrepor linhas
-    const gapSpace = nextMinTop - prevMaxBottom;
     groups.forEach((grp, gIdx) => {
       const { manager, children } = grp;
       let busY;
+
       if (groups.length === 1) {
-        busY = Math.round(prevMaxBottom + gapSpace * 0.5);
+        // Se tem conexão lateral abaixo no mesmo nível, deixa a barra de cima um pouco mais alta e limpa
+        busY = Math.round(prevMaxBottom + gapSpace * 0.46);
       } else {
-        const step = gapSpace / (groups.length + 1);
-        busY = Math.round(prevMaxBottom + step * (gIdx + 1));
+        const step = (gapSpace - 12) / (groups.length + 1);
+        busY = Math.round(prevMaxBottom + 6 + step * (gIdx + 1));
       }
 
-      // 1. Linha vertical descendo exatamente do centro do responsável escolhido
+      // Desce da base exata da caixinha do líder imediato
       addLine(manager.cx, manager.bottomY - 3, manager.cx, busY);
 
-      // 2. Barra horizontal cobrindo desde o responsável até o primeiro e último subordinado dele
+      // Barra horizontal abrangendo exclusivamente o líder e os subordinados diretos dele neste nível
       const allX = [manager.cx, ...children.map(c => c.cx)];
       const busLeft = Math.min(...allX);
       const busRight = Math.max(...allX);
@@ -945,7 +1003,7 @@ function drawConnectorLines(levelMeta) {
         addLine(busLeft, busY, busRight, busY);
       }
 
-      // 3. Hastes verticais descendo até cada subordinado daquele responsável
+      // Desce até cada subordinado direto
       children.forEach(child => {
         addLine(child.cx, busY, child.cx, child.topY + 3);
       });
@@ -978,7 +1036,6 @@ async function saveAllToSupabase() {
       deletedIds = [];
     }
 
-    // Passo A: Sobe fotos e salva os registros primeiro (com responsavel_id null provisório para novas linhas não darem erro de chave estrangeira fora de ordem)
     const validRows = rowsData.filter(r => r.nome && r.nome.trim() !== '');
 
     for (const row of validRows) {
@@ -1017,7 +1074,6 @@ async function saveAllToSupabase() {
       row.isNew = false;
     }
 
-    // Passo B: Com todos os IDs já garantidos no banco, grava os vínculos de responsavel_id
     const validIdsSet = new Set(validRows.map(r => r.id));
     for (const row of validRows) {
       const respId = (row.responsavel_id && validIdsSet.has(row.responsavel_id)) ? row.responsavel_id : null;
