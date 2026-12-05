@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Organograma — Projeto Serra Dourada</title>
+<title>Painel Gerencial — Projeto Serra Dourada</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -28,7 +28,7 @@
     padding: 14px 20px;
   }
 
-  /* ── TOOLBAR ── */
+  /* ── TOOLBAR E FILTRO DE PAINEL ── */
   .toolbar {
     display: flex;
     justify-content: center;
@@ -36,6 +36,40 @@
     gap: 10px;
     margin-bottom: 16px;
     flex-wrap: wrap;
+  }
+
+  .filter-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 2px solid var(--elecnor-orange);
+    border-radius: 6px;
+    padding: 4px 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  .filter-box label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 0.92rem;
+    letter-spacing: 0.8px;
+    color: var(--elecnor-orange);
+    text-transform: uppercase;
+  }
+
+  .module-select {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 0.98rem;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--elecnor-blue);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px 6px;
+    outline: none;
   }
 
   .btn {
@@ -73,9 +107,9 @@
     font-size: 1.05rem;
   }
 
-  /* ── TELA 1: BANCO DE DADOS / LANÇAMENTO TIPO PLANILHA ── */
+  /* ── PAINÉIS DE LANÇAMENTO (ORGANOGRAMA E HISTOGRAMA) ── */
   .db-panel {
-    max-width: 1320px;
+    max-width: 1420px;
     margin: 0 auto;
     background: #fff;
     border-radius: 10px;
@@ -119,13 +153,13 @@
     gap: 6px;
   }
 
-  .project-title-edit input {
+  .project-title-edit input, .project-title-edit select {
     padding: 6px 10px;
     border: 1.5px solid #ccc;
     border-radius: 5px;
     font-family: 'Barlow', sans-serif;
     font-weight: 700;
-    width: 245px;
+    width: 235px;
   }
 
   .db-actions-group {
@@ -140,22 +174,23 @@
   table.db-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
   table.db-table th {
     background: var(--elecnor-blue);
     color: #fff;
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.95rem;
-    letter-spacing: 0.8px;
+    font-size: 0.92rem;
+    letter-spacing: 0.6px;
     text-transform: uppercase;
-    padding: 10px 12px;
+    padding: 9px 10px;
     text-align: left;
+    white-space: nowrap;
   }
 
   table.db-table td {
-    padding: 8px 10px;
+    padding: 7px 8px;
     border-bottom: 1px solid #e5e7eb;
     vertical-align: middle;
   }
@@ -207,17 +242,18 @@
 
   .db-input, .db-select {
     width: 100%;
-    padding: 7px 10px;
+    padding: 6px 8px;
     border: 1.5px solid #cbd5e1;
     border-radius: 5px;
     font-family: 'Barlow', sans-serif;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 600;
     color: #1e293b;
     background: #fff;
   }
   .db-input:focus, .db-select:focus { outline: none; border-color: var(--teal); }
-  .db-input.num { width: 70px; text-align: center; }
+  .db-input.num { width: 72px; text-align: center; }
+  .db-input.hist-num { min-width: 78px; text-align: center; }
 
   .btn-del-row {
     background: none;
@@ -241,7 +277,143 @@
     line-height: 1.5;
   }
 
-  /* ── TELA 2: VISUALIZAÇÃO DO ORGANOGRAMA (PROPORÇÃO EXATA A3 PAISAGEM 420:297) ── */
+  /* ── CONFIGURAÇÃO VISUAL DE COLUNAS E CORES DO HISTOGRAMA ── */
+  .hist-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+
+  .hist-cfg-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .hist-cfg-item label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #475569;
+    text-transform: uppercase;
+  }
+
+  .hist-cfg-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .color-picker-inp {
+    width: 36px;
+    height: 34px;
+    padding: 2px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 5px;
+    background: #fff;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .cols-manager-box {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+
+  .cols-manager-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cols-manager-top h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #1e293b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .cols-pills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .col-pill-card {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 5px 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  .col-pill-card input[type="text"] {
+    width: 140px;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 5px 7px;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: #1e293b;
+  }
+
+  .col-mini-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    border-radius: 4px;
+    width: 24px;
+    height: 26px;
+    cursor: pointer;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .col-mini-btn:hover { background: #e2e8f0; }
+  .col-mini-btn.del { color: var(--red); border-color: #fca5a5; }
+  .col-mini-btn.del:hover { background: var(--red); color: #fff; }
+
+  .th-color-dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.8);
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .sum-badge {
+    display: inline-block;
+    background: #e2e8f0;
+    color: #1e293b;
+    font-weight: 800;
+    font-size: 0.82rem;
+    padding: 4px 9px;
+    border-radius: 12px;
+    min-width: 54px;
+    text-align: center;
+  }
+
+  /* ── FOLHA A3 PAISAGEM (420:297 -> 1560 x 1103) ── */
   .sheet-wrapper {
     width: 100%;
     overflow-x: auto;
@@ -255,7 +427,7 @@
     height: 1103px;
     display: inline-flex;
     text-align: left;
-    padding: 24px 0 30px 0;
+    padding: 24px 0 24px 0;
     box-shadow: 0 4px 24px rgba(0,0,0,0.15);
     flex-direction: column;
     position: relative;
@@ -267,12 +439,11 @@
     margin: 0 !important;
   }
 
-  /* CABEÇALHO CORPORATIVO IGUAL AO MODELO PPT */
   .org-header-wrapper {
     width: 100%;
     flex-shrink: 0;
     padding: 0 20px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .org-header-top {
@@ -298,17 +469,8 @@
     gap: 36px;
   }
 
-  .logo-isa-svg {
-    height: 76px;
-    width: auto;
-    display: block;
-  }
-
-  .logo-elecnor-svg {
-    height: 82px;
-    width: auto;
-    display: block;
-  }
+  .logo-isa-svg { height: 76px; width: auto; display: block; }
+  .logo-elecnor-svg { height: 82px; width: auto; display: block; }
 
   .org-blue-banner {
     width: 100%;
@@ -329,7 +491,7 @@
     margin: 0;
   }
 
-  /* Área útil da Árvore */
+  /* PALCO DO ORGANOGRAMA */
   .org-stage {
     flex: 1;
     width: 100%;
@@ -350,7 +512,6 @@
     transform-origin: center center;
   }
 
-  /* Camada SVG de linhas 100% conectadas */
   #orgLinesSvg {
     position: absolute;
     top: 0;
@@ -369,7 +530,6 @@
     flex-shrink: 0;
   }
 
-  /* CARD PÍLULA AZUL + ARO LARANJA */
   .org-card {
     position: absolute;
     display: flex;
@@ -434,6 +594,80 @@
     overflow: hidden;
   }
 
+  /* PALCO DO HISTOGRAMA + EFETIVO */
+  .hist-stage {
+    flex: 1;
+    width: 100%;
+    padding: 0 34px;
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    justify-content: center;
+  }
+
+  .chart-card-box {
+    flex: 1;
+    width: 100%;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    padding: 10px 18px 8px 18px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .chart-card-title {
+    font-family: 'Barlow', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #111827;
+    text-align: center;
+    margin-bottom: 2px;
+    flex-shrink: 0;
+  }
+
+  .chart-svg-wrap {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chart-svg-wrap svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .chart-legend-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .chart-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .chart-legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
   /* ── MODAL LOGIN ── */
   .modal-overlay {
     display: none;
@@ -483,6 +717,14 @@
 <body>
 
 <div class="toolbar">
+  <div class="filter-box">
+    <label for="moduleFilterSelect">📂 PAINEL:</label>
+    <select id="moduleFilterSelect" class="module-select">
+      <option value="organograma">👥 Organograma</option>
+      <option value="histograma">📊 Histograma &amp; Efetivo</option>
+    </select>
+  </div>
+
   <button class="btn btn-tab active" id="tabViewBtn">📊 Visualizar Organograma</button>
   <button class="btn btn-tab" id="tabDbBtn" style="display:none">🗃️ Lançamento (Tabela)</button>
   <button class="btn btn-save" id="saveAllBtn" style="display:none">💾 Salvar Alterações</button>
@@ -491,10 +733,12 @@
   <button class="btn btn-print" id="pdfBtn">📄 Gerar PDF (A3)</button>
 </div>
 
-<div id="loading" class="loading-state">Carregando organograma...</div>
+<div id="loading" class="loading-state">Carregando painel...</div>
 
-<!-- TELA DE LANÇAMENTO ESTILO BANCO DE DADOS -->
-<div class="db-panel" id="dbPanel">
+<!-- =========================================================
+     ABA LANÇAMENTO 1: ORGANOGRAMA
+     ========================================================= -->
+<div class="db-panel" id="dbPanelOrg">
   <div class="db-header">
     <h2>🗃️ Cadastro e Edição da Equipe</h2>
     <div class="project-title-edit">
@@ -508,8 +752,8 @@
       </div>
     </div>
     <div class="db-actions-group">
-      <button class="btn btn-undo" id="undoBtn" disabled title="Desfazer última ação não salva (Ctrl + Z)">↩️ Desfazer</button>
-      <button class="btn btn-undo" id="redoBtn" disabled title="Refazer ação não salva (Ctrl + Y)">↪️ Refazer</button>
+      <button class="btn btn-undo" id="undoBtn" disabled title="Desfazer (Ctrl + Z)">↩️ Desfazer</button>
+      <button class="btn btn-undo" id="redoBtn" disabled title="Refazer (Ctrl + Y)">↪️ Refazer</button>
       <button class="btn btn-add" id="addRowBtn">+ Adicionar Pessoa</button>
     </div>
   </div>
@@ -533,11 +777,96 @@
 
   <div class="db-hint">
     <strong>💡 Dica:</strong>
-    Altere o <strong>Título do Projeto</strong> ou o <strong>Subtítulo (Faixa Azul)</strong> diretamente no topo antes de salvar. Excluiu ou editou alguém sem querer? Use <strong>↩️ Desfazer</strong> (ou <strong>Ctrl + Z</strong>) antes de salvar. Assim que você clicar em <strong>💾 Salvar Alterações</strong>, as mudanças são confirmadas e os botões de Desfazer/Refazer zeram novamente.
+    Altere o <strong>Título do Projeto</strong> ou o <strong>Subtítulo (Faixa Azul)</strong> diretamente no topo antes de salvar. Use <strong>↩️ Desfazer (Ctrl + Z)</strong> antes de salvar caso apague ou edite alguém sem querer.
   </div>
 </div>
 
-<!-- TELA DE VISUALIZAÇÃO E EXPORTAÇÃO PDF A3 -->
+<!-- =========================================================
+     ABA LANÇAMENTO 2: HISTOGRAMA & EFETIVO (COLUNAS E CORES LIVRES)
+     ========================================================= -->
+<div class="db-panel" id="dbPanelHist">
+  <div class="db-header">
+    <h2>📊 Edição — Histograma MO &amp; Efetivo</h2>
+    <div class="db-actions-group">
+      <button class="btn btn-undo" id="histUndoBtn" disabled title="Desfazer (Ctrl + Z)">↩️ Desfazer</button>
+      <button class="btn btn-undo" id="histRedoBtn" disabled title="Refazer (Ctrl + Y)">↪️ Refazer</button>
+      <button class="btn btn-add" id="addHistPeriodBtn">+ Adicionar Mês / Período</button>
+    </div>
+  </div>
+
+  <!-- CONFIGURAÇÕES GERAIS E CORES DO HISTOGRAMA -->
+  <div class="hist-settings-grid">
+    <div class="hist-cfg-item">
+      <label>Título do Projeto (Laranja):</label>
+      <input type="text" class="db-input" id="histProjectTitleInp" value="PROJETO SERRA DOURADA – LOTE 1">
+    </div>
+    <div class="hist-cfg-item">
+      <label>Subtítulo (Faixa Azul):</label>
+      <input type="text" class="db-input" id="histSubtitleInp" value="HISTOGRAMA — MÃO DE OBRA E EFETIVO">
+    </div>
+    <div class="hist-cfg-item">
+      <label>Exibição na Folha A3:</label>
+      <select class="db-select" id="histLayoutModeSel">
+        <option value="both">2 Gráficos (Histograma MO + Efetivo)</option>
+        <option value="top">Somente Gráfico 1 (Histograma MO)</option>
+        <option value="bottom">Somente Gráfico 2 (Efetivo Empilhado)</option>
+      </select>
+    </div>
+    <div class="hist-cfg-item">
+      <label>Título do Gráfico 1 (Topo):</label>
+      <input type="text" class="db-input" id="histTopTitleInp" value="Histograma MO">
+    </div>
+    <div class="hist-cfg-item">
+      <label>Barra 1 — Nome e Cor (Previsto):</label>
+      <div class="hist-cfg-inline">
+        <input type="color" class="color-picker-inp" id="histPrevColorInp" value="#002060">
+        <input type="text" class="db-input" id="histPrevLabelInp" value="Previsto">
+      </div>
+    </div>
+    <div class="hist-cfg-item">
+      <label>Barra 2 — Nome e Cor (Real):</label>
+      <div class="hist-cfg-inline">
+        <input type="color" class="color-picker-inp" id="histRealColorInp" value="#ed7d31">
+        <input type="text" class="db-input" id="histRealLabelInp" value="Realizado">
+      </div>
+    </div>
+    <div class="hist-cfg-item">
+      <label>Título do Gráfico 2 (Base):</label>
+      <input type="text" class="db-input" id="histBottomTitleInp" value="EFETIVO">
+    </div>
+    <div class="hist-cfg-item">
+      <label>Texto Lateral (Eixo Y Efetivo):</label>
+      <input type="text" class="db-input" id="histYAxisLabelInp" value="NÚM. TRABALHADORES">
+    </div>
+  </div>
+
+  <!-- GERENCIADOR DE COLUNAS / DISCIPLINAS (NOME + COR + ORDEM) -->
+  <div class="cols-manager-box">
+    <div class="cols-manager-top">
+      <h3>🎨 Colunas / Categorias do Efetivo (Edite Nome, Cor ou Adicione Colunas)</h3>
+      <button class="btn btn-add" id="addHistColBtn" style="padding:6px 14px; font-size:0.86rem;">+ Nova Coluna</button>
+    </div>
+    <div class="cols-pills-list" id="histColsPills"></div>
+  </div>
+
+  <!-- TABELA DE PERÍODOS E QUANTIDADES -->
+  <div class="db-table-wrap">
+    <table class="db-table" id="histDataTable">
+      <thead id="histTableHead"></thead>
+      <tbody id="histTableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="db-hint">
+    <strong>💡 Como funciona:</strong>
+    • <strong>Real (Hist. MO):</strong> se deixar em branco (<em>Auto</em>), o gráfico de cima usa automaticamente a soma das colunas do Efetivo daquele mês. Se digitar um valor manual, ele usa o número digitado.<br>
+    • <strong>Meses independentes:</strong> se deixar <strong>Previsto</strong> vazio (ex: <em>jun/25</em>), o mês aparece apenas no gráfico <strong>EFETIVO</strong>. Se deixar as colunas do Efetivo vazias nos meses futuros (ex: <em>nov/26 a dez/27</em>), o mês aparece apenas no <strong>Histograma MO</strong>!
+  </div>
+</div>
+
+<!-- =========================================================
+     TELA DE VISUALIZAÇÃO E EXPORTAÇÃO PDF A3
+     ========================================================= -->
 <div class="sheet-wrapper" id="viewPanel" style="display:none">
   <div id="pdf-content">
     <div class="org-header-wrapper">
@@ -545,7 +874,7 @@
         <h1 class="org-project-title" id="displayProjectTitle">PROJETO SERRA DOURADA – LOTE 1</h1>
 
         <div class="partner-logos">
-          <!-- 1º ESQUERDA: ISA ENERGIA -->
+          <!-- ISA ENERGIA -->
           <svg class="logo-isa-svg" viewBox="0 0 280 155" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="isaGradMain" x1="0%" y1="50%" x2="100%" y2="50%">
@@ -565,7 +894,7 @@
             <text x="162" y="142" font-family="'Barlow', Arial, sans-serif" font-weight="700" font-size="31" fill="#003380" text-anchor="middle" letter-spacing="1">ENERGIA</text>
           </svg>
 
-          <!-- 2º DIREITA: ELECNOR BRASIL -->
+          <!-- ELECNOR BRASIL -->
           <svg class="logo-elecnor-svg" viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
             <path d="M 12 62 C 68 25, 132 14, 175 24 C 198 30, 198 46, 195 53 C 152 38, 86 35, 12 62 Z" fill="#f07800"/>
             <path d="M 195 53 C 191 63, 185 74, 204 75 C 236 77, 270 65, 294 47 C 266 59, 234 61, 195 53 Z" fill="#f07800"/>
@@ -581,8 +910,28 @@
       </div>
     </div>
 
-    <div class="org-stage">
+    <!-- CONTEÚDO MÓDULO 1: ORGANOGRAMA -->
+    <div class="org-stage" id="orgStageWrap">
       <div class="org-tree" id="orgTree"></div>
+    </div>
+
+    <!-- CONTEÚDO MÓDULO 2: HISTOGRAMA MO + EFETIVO -->
+    <div class="hist-stage" id="histStageWrap">
+      <div class="chart-card-box" id="histTopCardBox">
+        <div class="chart-card-title" id="displayHistTopTitle">Histograma MO</div>
+        <div class="chart-svg-wrap">
+          <svg id="histTopSvg" viewBox="0 0 1430 330" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="chart-legend-row" id="histTopLegend"></div>
+      </div>
+
+      <div class="chart-card-box" id="histBottomCardBox">
+        <div class="chart-card-title" id="displayHistBottomTitle" style="color:#52525b; letter-spacing:0.6px;">EFETIVO</div>
+        <div class="chart-svg-wrap">
+          <svg id="histBottomSvg" viewBox="0 0 1430 340" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="chart-legend-row" id="histBottomLegend"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -606,17 +955,93 @@ const SUPABASE_URL = 'https://kimtrktaolhouvfkmsxj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_MF-vowuaa_Lv2EUJAmfswA_eTMuBynD';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+let activeModule = 'organograma'; // 'organograma' | 'histograma'
+let currentTab = 'view';          // 'view' | 'db'
+let isLoggedIn = false;
+
+// ── ESTADO DO ORGANOGRAMA ──
 let rowsData = [];
 let deletedIds = [];
 let projectTitle = 'PROJETO SERRA DOURADA – LOTE 1';
 let panelSubtitle = 'ORGANOGRAMA';
-let isLoggedIn = false;
-
-// ── HISTÓRICO DE DESFAZER / REFAZER (ZERA APÓS SALVAR) ──
 let undoStack = [];
 let redoStack = [];
 const MAX_HISTORY = 40;
 
+// ── ESTADO DO HISTOGRAMA & EFETIVO ──
+let histSubtitle = 'HISTOGRAMA — MÃO DE OBRA E EFETIVO';
+let histCfg = {
+  layoutMode: 'both',
+  topTitle: 'Histograma MO',
+  prevLabel: 'Previsto',
+  prevColor: '#002060',
+  realLabel: 'Realizado',
+  realColor: '#ed7d31',
+  bottomTitle: 'EFETIVO',
+  yAxisLabel: 'NÚM. TRABALHADORES'
+};
+let histColumns = [];
+let histRows = [];
+let histUndoStack = [];
+let histRedoStack = [];
+
+function getDefaultHistogramTemplate() {
+  const cols = [
+    { id: 'c_ind',  nome: 'Indiretos Obra',     cor: '#4e859c' },
+    { id: 'c_prel', nome: 'Serv. Preliminares', cor: '#f1935c' },
+    { id: 'c_civ',  nome: 'Obra Civil',         cor: '#548c58' },
+    { id: 'c_mont', nome: 'Montagem',           cor: '#47b5dc' },
+    { id: 'c_lanc', nome: 'Lançamento',         cor: '#b560a8' },
+    { id: 'c_com',  nome: 'Comisionamento',     cor: '#42687c' }
+  ];
+
+  const raw = [
+    ['jun/25', '',   '',   { c_ind: 57,  c_prel: 23,  c_civ: 8 }],
+    ['jul/25', 113,  95,   { c_ind: 48,  c_prel: 52,  c_civ: 13 }],
+    ['ago/25', 162,  116,  { c_ind: 48,  c_prel: 101, c_civ: 13 }],
+    ['set/25', 271,  '',   { c_ind: 61,  c_prel: 131, c_civ: 79 }],
+    ['out/25', 339,  '',   { c_ind: 71,  c_prel: 129, c_civ: 139 }],
+    ['nov/25', 322,  358,  { c_ind: 92,  c_prel: 91,  c_civ: 139 }],
+    ['dez/25', 352,  '',   { c_ind: 134, c_prel: 96,  c_civ: 122 }],
+    ['jan/26', 473,  '',   { c_ind: 182, c_prel: 79,  c_civ: 132, c_mont: 80 }],
+    ['fev/26', 557,  '',   { c_ind: 210, c_prel: 90,  c_civ: 168, c_mont: 89 }],
+    ['mar/26', 625,  '',   { c_ind: 221, c_prel: 88,  c_civ: 191, c_mont: 125 }],
+    ['abr/26', 755,  '',   { c_ind: 215, c_prel: 106, c_civ: 216, c_mont: 164, c_lanc: 2 }],
+    ['mai/26', 771,  885,  { c_ind: 228, c_prel: 110, c_civ: 211, c_mont: 168, c_lanc: 99 }],
+    ['jun/26', 812,  918,  { c_ind: 238, c_prel: 114, c_civ: 232, c_mont: 170, c_lanc: 190 }],
+    ['jul/26', 1000, 1097, { c_ind: 223, c_prel: 221, c_civ: 290, c_mont: 171, c_lanc: 192 }],
+    ['ago/26', 1143, '',   { c_ind: 333, c_prel: 193, c_civ: 317, c_mont: 167, c_lanc: 183, c_com: 18 }],
+    ['set/26', 1436, '',   { c_ind: 297, c_prel: 225, c_civ: 337, c_mont: 209, c_lanc: 311, c_com: 56 }],
+    ['out/26', 1631, '',   { c_ind: 324, c_prel: 242, c_civ: 330, c_mont: 231, c_lanc: 285, c_com: 66 }],
+    ['nov/26', 1632, '',   {}],
+    ['dez/26', 1480, '',   {}],
+    ['jan/27', 1328, '',   {}],
+    ['fev/27', 1282, '',   {}],
+    ['mar/27', 1226, '',   {}],
+    ['abr/27', 1092, '',   {}],
+    ['mai/27', 1067, '',   {}],
+    ['jun/27', 892,  '',   {}],
+    ['jul/27', 691,  '',   {}],
+    ['ago/27', 584,  '',   {}],
+    ['set/27', 514,  '',   {}],
+    ['out/27', 402,  '',   {}],
+    ['nov/27', 246,  '',   {}],
+    ['dez/27', 96,   '',   {}]
+  ];
+
+  const rows = raw.map(([periodo, previsto, realManual, valores], i) => ({
+    id: 'p_' + (i + 1),
+    ordem: i + 1,
+    periodo,
+    previsto,
+    realManual,
+    valores: { ...valores }
+  }));
+
+  return { cols, rows };
+}
+
+// ── HISTÓRICO ORGANOGRAMA ──
 function takeSnapshot() {
   return {
     projectTitle: document.getElementById('projectTitleInput').value,
@@ -636,87 +1061,182 @@ function recordHistoryState() {
 function applySnapshot(snap) {
   projectTitle = snap.projectTitle;
   panelSubtitle = snap.panelSubtitle;
-  document.getElementById('projectTitleInput').value = projectTitle;
+  syncProjectTitleInputs(projectTitle);
   document.getElementById('panelSubtitleInput').value = panelSubtitle;
-  document.getElementById('displayProjectTitle').textContent = projectTitle;
-  document.getElementById('displayPanelSubtitle').textContent = panelSubtitle;
   deletedIds = [...snap.deletedIds];
   rowsData = snap.rowsData.map(r => ({ ...r }));
 
-  if (document.getElementById('dbPanel').style.display !== 'none') {
-    renderDatabaseTable();
-  } else {
-    renderVisualTree();
-  }
+  if (currentTab === 'db') renderDatabaseTable();
+  else renderVisualView();
   updateUndoRedoButtons();
 }
 
 function performUndo() {
   if (undoStack.length === 0) return;
   redoStack.push(takeSnapshot());
-  const prevSnap = undoStack.pop();
-  applySnapshot(prevSnap);
+  applySnapshot(undoStack.pop());
 }
 
 function performRedo() {
   if (redoStack.length === 0) return;
   undoStack.push(takeSnapshot());
-  const nextSnap = redoStack.pop();
-  applySnapshot(nextSnap);
+  applySnapshot(redoStack.pop());
 }
 
 function updateUndoRedoButtons() {
-  const undoBtn = document.getElementById('undoBtn');
-  const redoBtn = document.getElementById('redoBtn');
-  if (undoBtn) undoBtn.disabled = undoStack.length === 0;
-  if (redoBtn) redoBtn.disabled = redoStack.length === 0;
+  document.getElementById('undoBtn').disabled = undoStack.length === 0;
+  document.getElementById('redoBtn').disabled = redoStack.length === 0;
+  document.getElementById('histUndoBtn').disabled = histUndoStack.length === 0;
+  document.getElementById('histRedoBtn').disabled = histRedoStack.length === 0;
+}
+
+// ── HISTÓRICO HISTOGRAMA ──
+function takeHistSnapshot() {
+  readHistCfgFromInputs();
+  return {
+    projectTitle,
+    histSubtitle,
+    histCfg: { ...histCfg },
+    histColumns: histColumns.map(c => ({ ...c })),
+    histRows: histRows.map(r => ({ ...r, valores: { ...(r.valores || {}) } }))
+  };
+}
+
+function recordHistHistory() {
+  histUndoStack.push(takeHistSnapshot());
+  if (histUndoStack.length > MAX_HISTORY) histUndoStack.shift();
+  histRedoStack = [];
+  updateUndoRedoButtons();
+}
+
+function applyHistSnapshot(snap) {
+  projectTitle = snap.projectTitle;
+  histSubtitle = snap.histSubtitle;
+  histCfg = { ...snap.histCfg };
+  histColumns = snap.histColumns.map(c => ({ ...c }));
+  histRows = snap.histRows.map(r => ({ ...r, valores: { ...(r.valores || {}) } }));
+
+  syncProjectTitleInputs(projectTitle);
+  populateHistCfgInputs();
+  if (currentTab === 'db') renderHistEditor();
+  else renderVisualView();
+  updateUndoRedoButtons();
+}
+
+function performHistUndo() {
+  if (histUndoStack.length === 0) return;
+  histRedoStack.push(takeHistSnapshot());
+  applyHistSnapshot(histUndoStack.pop());
+}
+
+function performHistRedo() {
+  if (histRedoStack.length === 0) return;
+  histUndoStack.push(takeHistSnapshot());
+  applyHistSnapshot(histRedoStack.pop());
 }
 
 document.getElementById('undoBtn').addEventListener('click', performUndo);
 document.getElementById('redoBtn').addEventListener('click', performRedo);
+document.getElementById('histUndoBtn').addEventListener('click', performHistUndo);
+document.getElementById('histRedoBtn').addEventListener('click', performHistRedo);
 
 document.addEventListener('keydown', (e) => {
-  if (!isLoggedIn || document.getElementById('dbPanel').style.display === 'none') return;
-  const isCtrlOrCmd = e.ctrlKey || e.metaKey;
-  if (!isCtrlOrCmd) return;
-
+  if (!isLoggedIn || currentTab !== 'db') return;
+  if (!(e.ctrlKey || e.metaKey)) return;
   const key = e.key.toLowerCase();
+
   if (key === 'z' && !e.shiftKey) {
-    if (undoStack.length > 0) {
+    if (activeModule === 'organograma' && undoStack.length > 0) {
       e.preventDefault();
       performUndo();
+    } else if (activeModule === 'histograma' && histUndoStack.length > 0) {
+      e.preventDefault();
+      performHistUndo();
     }
   } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
-    if (redoStack.length > 0) {
+    if (activeModule === 'organograma' && redoStack.length > 0) {
       e.preventDefault();
       performRedo();
+    } else if (activeModule === 'histograma' && histRedoStack.length > 0) {
+      e.preventDefault();
+      performHistRedo();
     }
   }
 });
 
+function syncProjectTitleInputs(val) {
+  projectTitle = val;
+  document.getElementById('projectTitleInput').value = val;
+  document.getElementById('histProjectTitleInp').value = val;
+  document.getElementById('displayProjectTitle').textContent = val || 'PROJETO SERRA DOURADA – LOTE 1';
+}
+
 ['projectTitleInput', 'panelSubtitleInput'].forEach(id => {
   const inputEl = document.getElementById(id);
-  let focusedValue = null;
-  inputEl.addEventListener('focus', () => {
-    focusedValue = inputEl.value;
-  });
+  let snapOnFocus = null;
+  inputEl.addEventListener('focus', () => { snapOnFocus = takeSnapshot(); });
   inputEl.addEventListener('input', () => {
-    if (focusedValue !== null) {
-      undoStack.push({
-        projectTitle: document.getElementById('projectTitleInput').value,
-        panelSubtitle: document.getElementById('panelSubtitleInput').value,
-        [id === 'projectTitleInput' ? 'projectTitle' : 'panelSubtitle']: focusedValue,
-        deletedIds: [...deletedIds],
-        rowsData: rowsData.map(r => ({ ...r }))
-      });
+    if (snapOnFocus) {
+      undoStack.push(snapOnFocus);
       if (undoStack.length > MAX_HISTORY) undoStack.shift();
       redoStack = [];
-      focusedValue = null;
+      snapOnFocus = null;
       updateUndoRedoButtons();
     }
+    if (id === 'projectTitleInput') syncProjectTitleInputs(inputEl.value);
+    else panelSubtitle = inputEl.value;
   });
 });
 
+[
+  'histProjectTitleInp', 'histSubtitleInp', 'histLayoutModeSel',
+  'histTopTitleInp', 'histPrevColorInp', 'histPrevLabelInp',
+  'histRealColorInp', 'histRealLabelInp', 'histBottomTitleInp', 'histYAxisLabelInp'
+].forEach(id => {
+  const el = document.getElementById(id);
+  let snapOnFocus = null;
+  el.addEventListener('focus', () => { snapOnFocus = takeHistSnapshot(); });
+  const evName = el.tagName === 'SELECT' ? 'change' : 'input';
+  el.addEventListener(evName, () => {
+    if (snapOnFocus) {
+      histUndoStack.push(snapOnFocus);
+      if (histUndoStack.length > MAX_HISTORY) histUndoStack.shift();
+      histRedoStack = [];
+      snapOnFocus = null;
+      updateUndoRedoButtons();
+    }
+    if (id === 'histProjectTitleInp') syncProjectTitleInputs(el.value);
+    readHistCfgFromInputs();
+    updateStaticTableHeadersPreview();
+  });
+});
+
+function populateHistCfgInputs() {
+  document.getElementById('histProjectTitleInp').value = projectTitle;
+  document.getElementById('histSubtitleInp').value = histSubtitle;
+  document.getElementById('histLayoutModeSel').value = histCfg.layoutMode || 'both';
+  document.getElementById('histTopTitleInp').value = histCfg.topTitle || 'Histograma MO';
+  document.getElementById('histPrevColorInp').value = histCfg.prevColor || '#002060';
+  document.getElementById('histPrevLabelInp').value = histCfg.prevLabel || 'Previsto';
+  document.getElementById('histRealColorInp').value = histCfg.realColor || '#ed7d31';
+  document.getElementById('histRealLabelInp').value = histCfg.realLabel || 'Realizado';
+  document.getElementById('histBottomTitleInp').value = histCfg.bottomTitle || 'EFETIVO';
+  document.getElementById('histYAxisLabelInp').value = histCfg.yAxisLabel || 'NÚM. TRABALHADORES';
+}
+
+function readHistCfgFromInputs() {
+  histSubtitle = document.getElementById('histSubtitleInp').value;
+  histCfg.layoutMode = document.getElementById('histLayoutModeSel').value;
+  histCfg.topTitle = document.getElementById('histTopTitleInp').value;
+  histCfg.prevColor = document.getElementById('histPrevColorInp').value;
+  histCfg.prevLabel = document.getElementById('histPrevLabelInp').value;
+  histCfg.realColor = document.getElementById('histRealColorInp').value;
+  histCfg.realLabel = document.getElementById('histRealLabelInp').value;
+  histCfg.bottomTitle = document.getElementById('histBottomTitleInp').value;
+  histCfg.yAxisLabel = document.getElementById('histYAxisLabelInp').value;
+}
+
+// ── CARREGAMENTO DO SUPABASE ──
 async function loadData() {
   const { data: people, error } = await sb
     .from('organograma')
@@ -726,18 +1246,28 @@ async function loadData() {
 
   if (error) throw error;
 
-  const { data: cfgs } = await sb
-    .from('org_config')
-    .select('*');
+  const { data: cfgs } = await sb.from('org_config').select('*');
+  let loadedCols = null;
+  let loadedRows = null;
 
   (cfgs || []).forEach(c => {
-    if (c.key === 'titulo_projeto' && c.value) {
-      projectTitle = c.value;
+    if (c.key === 'titulo_projeto' && c.value) projectTitle = c.value;
+    if (c.key === 'subtitulo_painel' && c.value) panelSubtitle = c.value;
+    if (c.key === 'hist_subtitulo_painel' && c.value) histSubtitle = c.value;
+    if (c.key === 'hist_config_json' && c.value) {
+      try { histCfg = { ...histCfg, ...JSON.parse(c.value) }; } catch (_e) {}
     }
-    if (c.key === 'subtitulo_painel' && c.value) {
-      panelSubtitle = c.value;
+    if (c.key === 'hist_columns_json' && c.value) {
+      try { loadedCols = JSON.parse(c.value); } catch (_e) {}
+    }
+    if (c.key === 'hist_rows_json' && c.value) {
+      try { loadedRows = JSON.parse(c.value); } catch (_e) {}
     }
   });
+
+  const def = getDefaultHistogramTemplate();
+  histColumns = Array.isArray(loadedCols) && loadedCols.length > 0 ? loadedCols : def.cols;
+  histRows = Array.isArray(loadedRows) && loadedRows.length > 0 ? loadedRows : def.rows;
 
   rowsData = (people || []).map(p => ({
     id: p.id,
@@ -749,17 +1279,22 @@ async function loadData() {
     foto_url: p.foto_url || '',
     pendingFile: null
   }));
+
   deletedIds = [];
   undoStack = [];
   redoStack = [];
+  histUndoStack = [];
+  histRedoStack = [];
   updateUndoRedoButtons();
 
-  document.getElementById('projectTitleInput').value = projectTitle;
+  syncProjectTitleInputs(projectTitle);
   document.getElementById('panelSubtitleInput').value = panelSubtitle;
-  document.getElementById('displayProjectTitle').textContent = projectTitle;
-  document.getElementById('displayPanelSubtitle').textContent = panelSubtitle;
+  populateHistCfgInputs();
 }
 
+// =========================================================
+// LÓGICA DO ORGANOGRAMA (MANTIDA 100% IGUAL)
+// =========================================================
 function buildManagerOptionsHtml(currentRow) {
   const candidates = [...rowsData]
     .filter(r => r.id !== currentRow.id && r.nome.trim() !== '')
@@ -776,11 +1311,8 @@ function buildManagerOptionsHtml(currentRow) {
 
 function refreshAllManagerDropdowns() {
   document.querySelectorAll('.db-select-resp').forEach(sel => {
-    const rowId = sel.dataset.id;
-    const rowObj = rowsData.find(r => r.id === rowId);
-    if (rowObj) {
-      sel.innerHTML = buildManagerOptionsHtml(rowObj);
-    }
+    const rowObj = rowsData.find(r => r.id === sel.dataset.id);
+    if (rowObj) sel.innerHTML = buildManagerOptionsHtml(rowObj);
   });
 }
 
@@ -798,7 +1330,7 @@ function renderDatabaseTable() {
 
     tr.innerHTML = `
       <td>
-        <div class="db-photo-cell" id="photo-cell-${row.id}">
+        <div class="db-photo-cell">
           ${thumbHtml}
           <label class="db-file-label">
             📷 Escolher
@@ -822,11 +1354,7 @@ function renderDatabaseTable() {
 
   tbody.querySelectorAll('.db-input').forEach(inp => {
     let snapshotBeforeEdit = null;
-
-    inp.addEventListener('focus', () => {
-      snapshotBeforeEdit = takeSnapshot();
-    });
-
+    inp.addEventListener('focus', () => { snapshotBeforeEdit = takeSnapshot(); });
     inp.addEventListener('input', () => {
       if (snapshotBeforeEdit) {
         undoStack.push(snapshotBeforeEdit);
@@ -835,14 +1363,11 @@ function renderDatabaseTable() {
         snapshotBeforeEdit = null;
         updateUndoRedoButtons();
       }
-
       const item = rowsData.find(r => r.id === inp.dataset.id);
       if (!item) return;
       const field = inp.dataset.field;
       item[field] = (field === 'nivel' || field === 'ordem') ? (parseInt(inp.value) || 0) : inp.value;
-      if (field === 'nome' || field === 'nivel') {
-        refreshAllManagerDropdowns();
-      }
+      if (field === 'nome' || field === 'nivel') refreshAllManagerDropdowns();
     });
   });
 
@@ -850,8 +1375,7 @@ function renderDatabaseTable() {
     sel.addEventListener('change', () => {
       recordHistoryState();
       const item = rowsData.find(r => r.id === sel.dataset.id);
-      if (!item) return;
-      item.responsavel_id = sel.value || '';
+      if (item) item.responsavel_id = sel.value || '';
     });
   });
 
@@ -861,7 +1385,6 @@ function renderDatabaseTable() {
       if (!file) return;
       const item = rowsData.find(r => r.id === inp.dataset.id);
       if (!item) return;
-
       recordHistoryState();
       item.pendingFile = file;
       const reader = new FileReader();
@@ -888,12 +1411,9 @@ function renderDatabaseTable() {
       const id = btn.dataset.id;
       const idx = rowsData.findIndex(r => r.id === id);
       if (idx === -1) return;
-
       recordHistoryState();
       if (!rowsData[idx].isNew) deletedIds.push(id);
-      rowsData.forEach(r => {
-        if (r.responsavel_id === id) r.responsavel_id = '';
-      });
+      rowsData.forEach(r => { if (r.responsavel_id === id) r.responsavel_id = ''; });
       rowsData.splice(idx, 1);
       renderDatabaseTable();
     });
@@ -904,11 +1424,6 @@ function renderVisualTree() {
   const tree = document.getElementById('orgTree');
   tree.style.transform = 'scale(1)';
   tree.innerHTML = '<svg id="orgLinesSvg" xmlns="http://www.w3.org/2000/svg"></svg>';
-
-  const title = document.getElementById('projectTitleInput').value.trim() || 'PROJETO SERRA DOURADA – LOTE 1';
-  const subtitle = document.getElementById('panelSubtitleInput').value.trim() || 'ORGANOGRAMA';
-  document.getElementById('displayProjectTitle').textContent = title;
-  document.getElementById('displayPanelSubtitle').textContent = subtitle;
 
   const validPeople = rowsData.filter(p => p.nome && p.nome.trim() !== '');
   const byId = {};
@@ -933,25 +1448,16 @@ function renderVisualTree() {
     const people = levels[lvl].sort((a, b) => {
       const mgrA = a.responsavel_id ? byId[a.responsavel_id] : null;
       const mgrB = b.responsavel_id ? byId[b.responsavel_id] : null;
-
-      const pa = (mgrA && mgrA.nivel < lvl && prevLevelOrderIndex[mgrA.id] !== undefined)
-        ? prevLevelOrderIndex[mgrA.id]
-        : -1;
-      const pb = (mgrB && mgrB.nivel < lvl && prevLevelOrderIndex[mgrB.id] !== undefined)
-        ? prevLevelOrderIndex[mgrB.id]
-        : -1;
-
+      const pa = (mgrA && mgrA.nivel < lvl && prevLevelOrderIndex[mgrA.id] !== undefined) ? prevLevelOrderIndex[mgrA.id] : -1;
+      const pb = (mgrB && mgrB.nivel < lvl && prevLevelOrderIndex[mgrB.id] !== undefined) ? prevLevelOrderIndex[mgrB.id] : -1;
       if (pa !== -1 && pb !== -1 && pa !== pb) return pa - pb;
       return (a.ordem || 0) - (b.ordem || 0);
     });
 
-    people.forEach((p, idx) => {
-      prevLevelOrderIndex[p.id] = levelIdx * 1000 + idx;
-    });
+    people.forEach((p, idx) => { prevLevelOrderIndex[p.id] = levelIdx * 1000 + idx; });
 
     const count = people.length;
     const isStaggered = count >= 7;
-
     let cardWidth, stepX, rowWidth, rowHeight;
 
     if (!isStaggered) {
@@ -980,7 +1486,6 @@ function renderVisualTree() {
     rowDiv.style.height = `${rowHeight}px`;
 
     const cardEntries = [];
-
     people.forEach((person, idx) => {
       const card = document.createElement('div');
       card.className = 'org-card';
@@ -994,7 +1499,6 @@ function renderVisualTree() {
 
       const avatarSize = cardWidth < 175 ? 46 : 52;
       const avatarStyle = `width:${avatarSize}px;height:${avatarSize}px;`;
-
       const avatarHtml = person.foto_url
         ? `<img src="${person.foto_url}" class="org-avatar" style="${avatarStyle}" crossorigin="anonymous">`
         : `<div class="org-avatar-empty" style="${avatarStyle}">👤</div>`;
@@ -1006,7 +1510,6 @@ function renderVisualTree() {
           <div class="org-card-role">${escapeHtml(person.funcao)}</div>
         </div>
       `;
-
       rowDiv.appendChild(card);
       cardEntries.push({ person, card, colIndex: idx });
     });
@@ -1035,10 +1538,8 @@ function drawConnectorLines(levelMeta) {
 
   const addLine = (x1, y1, x2, y2) => {
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    line.setAttribute('x1', x1);
-    line.setAttribute('y1', y1);
-    line.setAttribute('x2', x2);
-    line.setAttribute('y2', y2);
+    line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2); line.setAttribute('y2', y2);
     line.setAttribute('stroke', '#3b6ea5');
     line.setAttribute('stroke-width', '2');
     line.setAttribute('stroke-linecap', 'square');
@@ -1057,22 +1558,17 @@ function drawConnectorLines(levelMeta) {
       const info = {
         id: person.id,
         responsavel_id: person.responsavel_id || '',
-        nivel: lvl,
-        levelIdx,
-        colIndex,
-        leftX,
-        rightX,
+        nivel: lvl, levelIdx, colIndex,
+        leftX, rightX,
         cx: (leftX + rightX) / 2,
         cy: (topY + bottomY) / 2,
-        topY,
-        bottomY
+        topY, bottomY
       };
       nodeMap[person.id] = info;
       return info;
     });
   });
 
-  // CASO 1: CONEXÕES DENTRO DO MESMO NÍVEL
   coordsByLevel.forEach((nodesInRow) => {
     let sameRowBridgeOffset = 0;
     nodesInRow.forEach(child => {
@@ -1081,13 +1577,9 @@ function drawConnectorLines(levelMeta) {
       if (mgr.levelIdx !== child.levelIdx) return;
 
       const isAdjacent = Math.abs(mgr.colIndex - child.colIndex) === 1 && Math.abs(mgr.cy - child.cy) < 5;
-
       if (isAdjacent) {
-        if (mgr.cx < child.cx) {
-          addLine(mgr.rightX - 2, mgr.cy, child.leftX + 2, child.cy);
-        } else {
-          addLine(mgr.leftX + 2, mgr.cy, child.rightX - 2, child.cy);
-        }
+        if (mgr.cx < child.cx) addLine(mgr.rightX - 2, mgr.cy, child.leftX + 2, child.cy);
+        else addLine(mgr.leftX + 2, mgr.cy, child.rightX - 2, child.cy);
       } else {
         sameRowBridgeOffset += 10;
         const bridgeY = Math.max(mgr.bottomY, child.bottomY) + 10 + sameRowBridgeOffset;
@@ -1098,7 +1590,6 @@ function drawConnectorLines(levelMeta) {
     });
   });
 
-  // CASO 2: CONEXÕES ENTRE NÍVEIS DIFERENTES
   for (let k = 1; k < coordsByLevel.length; k++) {
     const nodesInLevel = coordsByLevel[k];
     const prevLevelNodes = coordsByLevel[k - 1];
@@ -1109,54 +1600,35 @@ function drawConnectorLines(levelMeta) {
 
     nodesInLevel.forEach(child => {
       let manager = null;
-
       if (child.responsavel_id && nodeMap[child.responsavel_id]) {
         const candidate = nodeMap[child.responsavel_id];
-        if (candidate.levelIdx === child.levelIdx) {
-          return;
-        }
+        if (candidate.levelIdx === child.levelIdx) return;
         manager = candidate;
       } else {
         manager = defaultParent;
       }
-
       if (!manager) return;
-      if (!groupsByManager.has(manager.id)) {
-        groupsByManager.set(manager.id, { manager, children: [] });
-      }
+      if (!groupsByManager.has(manager.id)) groupsByManager.set(manager.id, { manager, children: [] });
       groupsByManager.get(manager.id).children.push(child);
     });
 
     const prevMaxBottom = Math.max(...prevLevelNodes.map(p => p.bottomY));
     const nextMinTop = Math.min(...nodesInLevel.map(c => c.topY));
     const gapSpace = nextMinTop - prevMaxBottom;
-
     const groups = Array.from(groupsByManager.values()).sort((a, b) => a.manager.cx - b.manager.cx);
 
     groups.forEach((grp, gIdx) => {
       const { manager, children } = grp;
-      let busY;
-
-      if (groups.length === 1) {
-        busY = Math.round(prevMaxBottom + gapSpace * 0.46);
-      } else {
-        const step = (gapSpace - 12) / (groups.length + 1);
-        busY = Math.round(prevMaxBottom + 6 + step * (gIdx + 1));
-      }
+      const busY = groups.length === 1
+        ? Math.round(prevMaxBottom + gapSpace * 0.46)
+        : Math.round(prevMaxBottom + 6 + ((gapSpace - 12) / (groups.length + 1)) * (gIdx + 1));
 
       addLine(manager.cx, manager.bottomY - 3, manager.cx, busY);
-
       const allX = [manager.cx, ...children.map(c => c.cx)];
       const busLeft = Math.min(...allX);
       const busRight = Math.max(...allX);
-
-      if (busRight > busLeft) {
-        addLine(busLeft, busY, busRight, busY);
-      }
-
-      children.forEach(child => {
-        addLine(child.cx, busY, child.cx, child.topY + 3);
-      });
+      if (busRight > busLeft) addLine(busLeft, busY, busRight, busY);
+      children.forEach(child => addLine(child.cx, busY, child.cx, child.topY + 3));
     });
   }
 }
@@ -1167,10 +1639,672 @@ function fitTreeToSheet() {
   const maxHeight = 875;
   const h = tree.offsetHeight;
   if (h > maxHeight) {
-    const scale = maxHeight / h;
-    tree.style.transform = `scale(${scale.toFixed(3)})`;
+    tree.style.transform = `scale(${(maxHeight / h).toFixed(3)})`;
   }
 }
+
+// =========================================================
+// LÓGICA DO HISTOGRAMA & EFETIVO (EDIÇÃO LIVRE + GRÁFICOS SVG)
+// =========================================================
+function getRowCategoriesSum(row) {
+  let sum = 0;
+  let hasAny = false;
+  histColumns.forEach(col => {
+    const v = row.valores ? row.valores[col.id] : '';
+    if (v !== '' && v !== null && v !== undefined && !isNaN(v) && Number(v) > 0) {
+      sum += Number(v);
+      hasAny = true;
+    }
+  });
+  return { sum, hasAny };
+}
+
+function updateStaticTableHeadersPreview() {
+  const thPrev = document.getElementById('thPrevPreview');
+  const thReal = document.getElementById('thRealPreview');
+  if (thPrev) {
+    thPrev.innerHTML = `<span class="th-color-dot" style="background:${histCfg.prevColor}"></span>${escapeHtml(histCfg.prevLabel || 'Previsto')}`;
+  }
+  if (thReal) {
+    thReal.innerHTML = `<span class="th-color-dot" style="background:${histCfg.realColor}"></span>${escapeHtml(histCfg.realLabel || 'Real')} (Hist.)`;
+  }
+}
+
+function renderHistEditor() {
+  populateHistCfgInputs();
+  renderHistColumnsPills();
+  renderHistTable();
+}
+
+function renderHistColumnsPills() {
+  const wrap = document.getElementById('histColsPills');
+  wrap.innerHTML = '';
+
+  histColumns.forEach((col, idx) => {
+    const pill = document.createElement('div');
+    pill.className = 'col-pill-card';
+    pill.innerHTML = `
+      <input type="color" class="color-picker-inp" value="${col.cor || '#4e859c'}" data-col-id="${col.id}" title="Cor da coluna">
+      <input type="text" value="${escapeHtml(col.nome)}" data-col-id="${col.id}" placeholder="Nome da coluna">
+      <button class="col-mini-btn" data-move="-1" data-idx="${idx}" title="Mover p/ esquerda" ${idx === 0 ? 'disabled' : ''}>◀</button>
+      <button class="col-mini-btn" data-move="1" data-idx="${idx}" title="Mover p/ direita" ${idx === histColumns.length - 1 ? 'disabled' : ''}>▶</button>
+      <button class="col-mini-btn del" data-del-col="${col.id}" title="Excluir coluna">✕</button>
+    `;
+    wrap.appendChild(pill);
+  });
+
+  wrap.querySelectorAll('input[type="color"]').forEach(inp => {
+    let snap = null;
+    inp.addEventListener('focus', () => { snap = takeHistSnapshot(); });
+    inp.addEventListener('input', () => {
+      if (snap) {
+        histUndoStack.push(snap);
+        if (histUndoStack.length > MAX_HISTORY) histUndoStack.shift();
+        histRedoStack = [];
+        snap = null;
+        updateUndoRedoButtons();
+      }
+      const c = histColumns.find(x => x.id === inp.dataset.colId);
+      if (c) {
+        c.cor = inp.value;
+        const dot = document.getElementById(`th-dot-${c.id}`);
+        if (dot) dot.style.background = c.cor;
+      }
+    });
+  });
+
+  wrap.querySelectorAll('input[type="text"]').forEach(inp => {
+    let snap = null;
+    inp.addEventListener('focus', () => { snap = takeHistSnapshot(); });
+    inp.addEventListener('input', () => {
+      if (snap) {
+        histUndoStack.push(snap);
+        if (histUndoStack.length > MAX_HISTORY) histUndoStack.shift();
+        histRedoStack = [];
+        snap = null;
+        updateUndoRedoButtons();
+      }
+      const c = histColumns.find(x => x.id === inp.dataset.colId);
+      if (c) {
+        c.nome = inp.value;
+        const lbl = document.getElementById(`th-lbl-${c.id}`);
+        if (lbl) lbl.textContent = c.nome || 'Coluna';
+      }
+    });
+  });
+
+  wrap.querySelectorAll('button[data-move]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.idx, 10);
+      const dir = parseInt(btn.dataset.move, 10);
+      const target = idx + dir;
+      if (target < 0 || target >= histColumns.length) return;
+      recordHistHistory();
+      const temp = histColumns[idx];
+      histColumns[idx] = histColumns[target];
+      histColumns[target] = temp;
+      renderHistEditor();
+    });
+  });
+
+  wrap.querySelectorAll('button[data-del-col]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (histColumns.length <= 1) {
+        alert('Mantenha pelo menos 1 coluna cadastrada.');
+        return;
+      }
+      recordHistHistory();
+      const colId = btn.dataset.delCol;
+      histColumns = histColumns.filter(c => c.id !== colId);
+      histRows.forEach(r => { if (r.valores) delete r.valores[colId]; });
+      renderHistEditor();
+    });
+  });
+}
+
+function renderHistTable() {
+  const thead = document.getElementById('histTableHead');
+  const tbody = document.getElementById('histTableBody');
+
+  let headHtml = `
+    <tr>
+      <th style="width:68px; text-align:center;">Ordem</th>
+      <th style="min-width:110px;">Período / Mês</th>
+      <th style="text-align:center;" id="thPrevPreview">
+        <span class="th-color-dot" style="background:${histCfg.prevColor}"></span>${escapeHtml(histCfg.prevLabel || 'Previsto')}
+      </th>
+      <th style="text-align:center;" id="thRealPreview">
+        <span class="th-color-dot" style="background:${histCfg.realColor}"></span>${escapeHtml(histCfg.realLabel || 'Real')} (Hist.)
+      </th>
+  `;
+
+  histColumns.forEach(col => {
+    headHtml += `
+      <th style="text-align:center;">
+        <span class="th-color-dot" id="th-dot-${col.id}" style="background:${col.cor}"></span>
+        <span id="th-lbl-${col.id}">${escapeHtml(col.nome || 'Coluna')}</span>
+      </th>
+    `;
+  });
+
+  headHtml += `
+      <th style="width:95px; text-align:center;">Soma Efetivo</th>
+      <th style="width:76px; text-align:center;">Ação</th>
+    </tr>
+  `;
+  thead.innerHTML = headHtml;
+
+  tbody.innerHTML = '';
+  const sortedRows = [...histRows].sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+
+  sortedRows.forEach(row => {
+    const tr = document.createElement('tr');
+    const { sum, hasAny } = getRowCategoriesSum(row);
+    const prevStr = (row.previsto === '' || row.previsto === null || row.previsto === undefined) ? '' : row.previsto;
+    const realStr = (row.realManual === '' || row.realManual === null || row.realManual === undefined) ? '' : row.realManual;
+    const autoPlaceholder = hasAny ? `Auto (${sum})` : '(Vazio)';
+
+    let cells = `
+      <td style="text-align:center;">
+        <input type="number" class="db-input num hist-base-inp" data-row-id="${row.id}" data-field="ordem" value="${row.ordem}">
+      </td>
+      <td>
+        <input type="text" class="db-input hist-base-inp" data-row-id="${row.id}" data-field="periodo" value="${escapeHtml(row.periodo)}" placeholder="Ex: jul/25">
+      </td>
+      <td>
+        <input type="number" class="db-input hist-num hist-base-inp" data-row-id="${row.id}" data-field="previsto" value="${prevStr}" placeholder="—">
+      </td>
+      <td>
+        <input type="number" class="db-input hist-num hist-base-inp" id="real-inp-${row.id}" data-row-id="${row.id}" data-field="realManual" value="${realStr}" placeholder="${autoPlaceholder}">
+      </td>
+    `;
+
+    histColumns.forEach(col => {
+      const val = (row.valores && row.valores[col.id] !== undefined && row.valores[col.id] !== '') ? row.valores[col.id] : '';
+      cells += `
+        <td>
+          <input type="number" class="db-input hist-num hist-col-inp" data-row-id="${row.id}" data-col-id="${col.id}" value="${val}" placeholder="—">
+        </td>
+      `;
+    });
+
+    cells += `
+      <td style="text-align:center;"><span class="sum-badge" id="sum-badge-${row.id}">${hasAny ? sum : '—'}</span></td>
+      <td style="text-align:center;"><button class="btn-del-row" data-del-row="${row.id}">Excluir</button></td>
+    `;
+
+    tr.innerHTML = cells;
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll('.hist-base-inp').forEach(inp => {
+    let snap = null;
+    inp.addEventListener('focus', () => { snap = takeHistSnapshot(); });
+    inp.addEventListener('input', () => {
+      if (snap) {
+        histUndoStack.push(snap);
+        if (histUndoStack.length > MAX_HISTORY) histUndoStack.shift();
+        histRedoStack = [];
+        snap = null;
+        updateUndoRedoButtons();
+      }
+      const r = histRows.find(x => x.id === inp.dataset.rowId);
+      if (!r) return;
+      const f = inp.dataset.field;
+      if (f === 'periodo') r.periodo = inp.value;
+      else if (f === 'ordem') r.ordem = parseInt(inp.value, 10) || 0;
+      else r[f] = inp.value.trim() === '' ? '' : Number(inp.value);
+    });
+  });
+
+  tbody.querySelectorAll('.hist-col-inp').forEach(inp => {
+    let snap = null;
+    inp.addEventListener('focus', () => { snap = takeHistSnapshot(); });
+    inp.addEventListener('input', () => {
+      if (snap) {
+        histUndoStack.push(snap);
+        if (histUndoStack.length > MAX_HISTORY) histUndoStack.shift();
+        histRedoStack = [];
+        snap = null;
+        updateUndoRedoButtons();
+      }
+      const r = histRows.find(x => x.id === inp.dataset.rowId);
+      if (!r) return;
+      if (!r.valores) r.valores = {};
+      const colId = inp.dataset.colId;
+      r.valores[colId] = inp.value.trim() === '' ? '' : Number(inp.value);
+
+      const { sum, hasAny } = getRowCategoriesSum(r);
+      const badge = document.getElementById(`sum-badge-${r.id}`);
+      if (badge) badge.textContent = hasAny ? sum : '—';
+      const realInp = document.getElementById(`real-inp-${r.id}`);
+      if (realInp) realInp.placeholder = hasAny ? `Auto (${sum})` : '(Vazio)';
+    });
+  });
+
+  tbody.querySelectorAll('button[data-del-row]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      recordHistHistory();
+      histRows = histRows.filter(r => r.id !== btn.dataset.delRow);
+      renderHistTable();
+    });
+  });
+}
+
+document.getElementById('addHistColBtn').addEventListener('click', () => {
+  recordHistHistory();
+  const palette = ['#2563eb', '#d97706', '#059669', '#dc2626', '#7c3aed', '#0891b2', '#be185d'];
+  const nextColor = palette[histColumns.length % palette.length];
+  histColumns.push({
+    id: 'col_' + Date.now().toString(36),
+    nome: 'Nova Coluna ' + (histColumns.length + 1),
+    cor: nextColor
+  });
+  renderHistEditor();
+});
+
+document.getElementById('addHistPeriodBtn').addEventListener('click', () => {
+  recordHistHistory();
+  const maxOrdem = histRows.reduce((m, r) => Math.max(m, r.ordem || 0), 0);
+  histRows.push({
+    id: 'per_' + Date.now().toString(36),
+    ordem: maxOrdem + 1,
+    periodo: '',
+    previsto: '',
+    realManual: '',
+    valores: {}
+  });
+  renderHistTable();
+});
+
+// ── RENDERIZAÇÃO DOS 2 GRÁFICOS SVG NA FOLHA A3 ──
+function getContrastTextColor(hex) {
+  const clean = String(hex || '#333333').replace('#', '');
+  if (clean.length !== 6) return '#1e293b';
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+  return yiq >= 155 ? '#1e293b' : '#ffffff';
+}
+
+function renderHistogramSheet() {
+  readHistCfgFromInputs();
+
+  const topBox = document.getElementById('histTopCardBox');
+  const botBox = document.getElementById('histBottomCardBox');
+  const mode = histCfg.layoutMode || 'both';
+
+  topBox.style.display = (mode === 'both' || mode === 'top') ? 'flex' : 'none';
+  botBox.style.display = (mode === 'both' || mode === 'bottom') ? 'flex' : 'none';
+
+  document.getElementById('displayHistTopTitle').textContent = histCfg.topTitle || 'Histograma MO';
+  document.getElementById('displayHistBottomTitle').textContent = histCfg.bottomTitle || 'EFETIVO';
+
+  const validRows = [...histRows]
+    .filter(r => r.periodo && r.periodo.trim() !== '')
+    .sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+
+  const svgHeight = mode === 'both' ? 325 : 700;
+  renderTopHistogramChart(validRows, svgHeight);
+  renderBottomStackedChart(validRows, svgHeight);
+}
+
+function renderTopHistogramChart(validRows, H) {
+  const svg = document.getElementById('histTopSvg');
+  const W = 1430;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = '';
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs) => {
+    const node = document.createElementNS(svgNS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  };
+
+  // Filtra meses que tenham Previsto preenchido ou Real Manual preenchido
+  const items = [];
+  validRows.forEach(r => {
+    const hasPrev = r.previsto !== '' && r.previsto !== null && r.previsto !== undefined && !isNaN(r.previsto);
+    const hasManualReal = r.realManual !== '' && r.realManual !== null && r.realManual !== undefined && !isNaN(r.realManual);
+    const { sum, hasAny } = getRowCategoriesSum(r);
+
+    if (!hasPrev && !hasManualReal) return;
+
+    const prevVal = hasPrev ? Number(r.previsto) : null;
+    const realVal = hasManualReal ? Number(r.realManual) : (hasAny ? sum : null);
+    items.push({ periodo: r.periodo, prevVal, realVal });
+  });
+
+  const legend = document.getElementById('histTopLegend');
+  const hasAnyRealInChart = items.some(i => i.realVal !== null && i.realVal > 0);
+  legend.innerHTML = `
+    <span class="chart-legend-item">
+      <span class="chart-legend-swatch" style="background:${histCfg.prevColor}"></span>
+      ${escapeHtml(histCfg.prevLabel || 'Previsto')}
+    </span>
+    ${hasAnyRealInChart ? `
+    <span class="chart-legend-item">
+      <span class="chart-legend-swatch" style="background:${histCfg.realColor}"></span>
+      ${escapeHtml(histCfg.realLabel || 'Realizado')}
+    </span>` : ''}
+  `;
+
+  if (items.length === 0) return;
+
+  const padL = 32, padR = 24, padT = 34, padB = 48;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const baseY = padT + plotH;
+
+  const maxVal = Math.max(10, ...items.map(i => Math.max(i.prevVal || 0, i.realVal || 0))) * 1.12;
+
+  svg.appendChild(el('line', {
+    x1: padL, y1: baseY, x2: W - padR, y2: baseY,
+    stroke: '#cbd5e1', 'stroke-width': '1.5'
+  }));
+
+  const stepW = Math.min(72, plotW / items.length);
+  const totalUsedW = stepW * items.length;
+  const startX = padL + (plotW - totalUsedW) / 2;
+  const barW = Math.min(24, Math.max(8, Math.floor(stepW * 0.36)));
+  const gap = Math.max(2, Math.floor(stepW * 0.06));
+  const numFontSize = items.length > 24 ? '10.5' : '12';
+
+  items.forEach((item, idx) => {
+    const cx = startX + idx * stepW + stepW / 2;
+    const hasP = item.prevVal !== null;
+    const hasR = item.realVal !== null && item.realVal > 0;
+
+    let pTopY = baseY;
+    let rTopY = baseY;
+
+    if (hasP) {
+      const pH = Math.max(1, (item.prevVal / maxVal) * plotH);
+      const pX = hasR ? (cx - barW - gap / 2) : (cx - barW / 2);
+      pTopY = baseY - pH;
+
+      svg.appendChild(el('rect', {
+        x: pX, y: pTopY, width: barW, height: pH,
+        fill: histCfg.prevColor || '#002060', rx: '1.5'
+      }));
+
+      const t = el('text', {
+        x: pX + barW / 2,
+        y: pTopY - 6,
+        'text-anchor': 'middle',
+        'font-family': 'Barlow, sans-serif',
+        'font-size': numFontSize,
+        'font-weight': '600',
+        fill: '#1e293b'
+      });
+      t.textContent = item.prevVal;
+      svg.appendChild(t);
+    }
+
+    if (hasR) {
+      const rH = Math.max(1, (item.realVal / maxVal) * plotH);
+      const rX = hasP ? (cx + gap / 2) : (cx - barW / 2);
+      rTopY = baseY - rH;
+
+      svg.appendChild(el('rect', {
+        x: rX, y: rTopY, width: barW, height: rH,
+        fill: histCfg.realColor || '#ed7d31', rx: '1.5'
+      }));
+
+      // Evita sobreposição quando Previsto e Real têm alturas quase idênticas
+      let labelY = rTopY - 6;
+      if (hasP && Math.abs(pTopY - rTopY) < 11) {
+        labelY = Math.min(pTopY, rTopY) - 17;
+        svg.appendChild(el('line', {
+          x1: rX + barW / 2, y1: rTopY - 1,
+          x2: rX + barW / 2, y2: labelY + 3,
+          stroke: '#94a3b8', 'stroke-width': '0.9'
+        }));
+      }
+
+      const t = el('text', {
+        x: rX + barW / 2,
+        y: labelY,
+        'text-anchor': 'middle',
+        'font-family': 'Barlow, sans-serif',
+        'font-size': numFontSize,
+        'font-weight': '600',
+        fill: '#334155'
+      });
+      t.textContent = item.realVal;
+      svg.appendChild(t);
+    }
+
+    const xLbl = el('text', {
+      x: cx,
+      y: baseY + 13,
+      'text-anchor': 'end',
+      'font-family': 'Barlow, sans-serif',
+      'font-size': items.length > 24 ? '11.5' : '12.5',
+      'font-weight': '600',
+      fill: '#334155',
+      transform: `rotate(-45 ${cx} ${baseY + 13})`
+    });
+    xLbl.textContent = item.periodo;
+    svg.appendChild(xLbl);
+  });
+}
+
+function renderBottomStackedChart(validRows, H) {
+  const svg = document.getElementById('histBottomSvg');
+  const W = 1430;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = '';
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs) => {
+    const node = document.createElementNS(svgNS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  };
+
+  const legend = document.getElementById('histBottomLegend');
+  legend.innerHTML = histColumns.map(c => `
+    <span class="chart-legend-item">
+      <span class="chart-legend-swatch" style="background:${c.cor}"></span>
+      ${escapeHtml(c.nome)}
+    </span>
+  `).join('');
+
+  // Filtra períodos que possuem pelo menos 1 coluna com quantidade > 0
+  const stackedItems = [];
+  validRows.forEach(r => {
+    const { sum, hasAny } = getRowCategoriesSum(r);
+    if (hasAny && sum > 0) {
+      stackedItems.push({ row: r, total: sum });
+    }
+  });
+
+  if (stackedItems.length === 0) return;
+
+  const padL = 62, padR = 28, padT = 28, padB = 48;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const baseY = padT + plotH;
+
+  // Rótulo vertical do Eixo Y (NÚM. TRABALHADORES)
+  const yCenter = padT + plotH / 2;
+  const yTitle = el('text', {
+    x: 22,
+    y: yCenter,
+    'text-anchor': 'middle',
+    'font-family': 'Barlow, sans-serif',
+    'font-size': '13',
+    'font-weight': '600',
+    fill: '#52525b',
+    transform: `rotate(-90 22 ${yCenter})`
+  });
+  yTitle.textContent = histCfg.yAxisLabel || 'NÚM. TRABALHADORES';
+  svg.appendChild(yTitle);
+
+  svg.appendChild(el('line', {
+    x1: padL, y1: baseY, x2: W - padR, y2: baseY,
+    stroke: '#cbd5e1', 'stroke-width': '1.5'
+  }));
+
+  const maxTotal = Math.max(10, ...stackedItems.map(s => s.total)) * 1.12;
+  const stepW = Math.min(76, plotW / stackedItems.length);
+  const totalUsedW = stepW * stackedItems.length;
+  const startX = padL + (plotW - totalUsedW) / 2;
+  const barW = Math.min(48, Math.max(16, Math.floor(stepW * 0.66)));
+
+  stackedItems.forEach(({ row }, idx) => {
+    const cx = startX + idx * stepW + stepW / 2;
+    const barX = cx - barW / 2;
+    let currentBottomY = baseY;
+    const tinyLabelsOutside = [];
+
+    histColumns.forEach(col => {
+      const rawVal = row.valores ? row.valores[col.id] : '';
+      const val = (rawVal !== '' && rawVal !== null && rawVal !== undefined && !isNaN(rawVal)) ? Number(rawVal) : 0;
+      if (val <= 0) return;
+
+      const segH = Math.max(1.5, (val / maxTotal) * plotH);
+      const segY = currentBottomY - segH;
+
+      svg.appendChild(el('rect', {
+        x: barX, y: segY, width: barW, height: segH,
+        fill: col.cor || '#4e859c'
+      }));
+
+      if (segH >= 14) {
+        const txt = el('text', {
+          x: cx,
+          y: segY + segH / 2 + 4,
+          'text-anchor': 'middle',
+          'font-family': 'Barlow, sans-serif',
+          'font-size': '11.5',
+          'font-weight': '700',
+          fill: getContrastTextColor(col.cor)
+        });
+        txt.textContent = val;
+        svg.appendChild(txt);
+      } else {
+        tinyLabelsOutside.push({ val, midY: segY + segH / 2 });
+      }
+
+      currentBottomY = segY;
+    });
+
+    // Rótulos externos empilhados caso alguma fatia seja fina demais (ex: 8, 13, 2)
+    tinyLabelsOutside.forEach((tiny, tIdx) => {
+      const outY = currentBottomY - 6 - tIdx * 13;
+      svg.appendChild(el('line', {
+        x1: cx, y1: tiny.midY,
+        x2: cx, y2: outY + 3,
+        stroke: '#94a3b8', 'stroke-width': '0.9'
+      }));
+      const txt = el('text', {
+        x: cx,
+        y: outY,
+        'text-anchor': 'middle',
+        'font-family': 'Barlow, sans-serif',
+        'font-size': '11',
+        'font-weight': '700',
+        fill: '#334155'
+      });
+      txt.textContent = tiny.val;
+      svg.appendChild(txt);
+    });
+
+    // Tick e mês inclinado no eixo X
+    svg.appendChild(el('line', {
+      x1: cx - stepW / 2, y1: baseY,
+      x2: cx - stepW / 2, y2: baseY + 5,
+      stroke: '#cbd5e1', 'stroke-width': '1'
+    }));
+
+    const xLbl = el('text', {
+      x: cx,
+      y: baseY + 14,
+      'text-anchor': 'end',
+      'font-family': 'Barlow, sans-serif',
+      'font-size': '12.5',
+      'font-weight': '600',
+      fill: '#475569',
+      transform: `rotate(-45 ${cx} ${baseY + 14})`
+    });
+    xLbl.textContent = row.periodo;
+    svg.appendChild(xLbl);
+  });
+}
+
+// =========================================================
+// ALTERNÂNCIA DE MÓDULOS, ABAS, SALVAMENTO E PDF A3
+// =========================================================
+function renderVisualView() {
+  document.getElementById('displayProjectTitle').textContent = projectTitle || 'PROJETO SERRA DOURADA – LOTE 1';
+
+  if (activeModule === 'organograma') {
+    document.getElementById('displayPanelSubtitle').textContent = panelSubtitle || 'ORGANOGRAMA';
+    document.getElementById('orgStageWrap').style.display = 'flex';
+    document.getElementById('histStageWrap').style.display = 'none';
+    renderVisualTree();
+  } else {
+    document.getElementById('displayPanelSubtitle').textContent = histSubtitle || 'HISTOGRAMA — MÃO DE OBRA E EFETIVO';
+    document.getElementById('orgStageWrap').style.display = 'none';
+    document.getElementById('histStageWrap').style.display = 'flex';
+    renderHistogramSheet();
+  }
+}
+
+function updatePanelsVisibility() {
+  const isDb = currentTab === 'db' && isLoggedIn;
+
+  document.getElementById('viewPanel').style.display = isDb ? 'none' : 'block';
+  document.getElementById('dbPanelOrg').style.display = (isDb && activeModule === 'organograma') ? 'block' : 'none';
+  document.getElementById('dbPanelHist').style.display = (isDb && activeModule === 'histograma') ? 'block' : 'none';
+
+  document.getElementById('tabDbBtn').classList.toggle('active', isDb);
+  document.getElementById('tabViewBtn').classList.toggle('active', !isDb);
+  document.getElementById('tabViewBtn').textContent = activeModule === 'organograma'
+    ? '📊 Visualizar Organograma'
+    : '📊 Visualizar Histograma';
+
+  if (isDb) {
+    if (activeModule === 'organograma') renderDatabaseTable();
+    else renderHistEditor();
+  } else {
+    renderVisualView();
+  }
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  updatePanelsVisibility();
+}
+
+document.getElementById('moduleFilterSelect').addEventListener('change', (e) => {
+  activeModule = e.target.value;
+  updatePanelsVisibility();
+});
+
+document.getElementById('tabViewBtn').addEventListener('click', () => switchTab('view'));
+document.getElementById('tabDbBtn').addEventListener('click', () => switchTab('db'));
+
+document.getElementById('addRowBtn').addEventListener('click', () => {
+  recordHistoryState();
+  const maxOrdem = rowsData.reduce((m, r) => Math.max(m, r.ordem || 0), 0);
+  rowsData.push({
+    id: crypto.randomUUID(),
+    nome: '',
+    funcao: '',
+    nivel: 3,
+    ordem: maxOrdem + 1,
+    responsavel_id: '',
+    foto_url: '',
+    pendingFile: null,
+    isNew: true
+  });
+  renderDatabaseTable();
+});
 
 async function saveAllToSupabase() {
   const btn = document.getElementById('saveAllBtn');
@@ -1178,14 +2312,23 @@ async function saveAllToSupabase() {
   btn.disabled = true;
 
   try {
-    const newTitle = document.getElementById('projectTitleInput').value.trim();
-    const newSubtitle = document.getElementById('panelSubtitleInput').value.trim() || 'ORGANOGRAMA';
+    readHistCfgFromInputs();
+    const newTitle = (projectTitle || '').trim() || 'PROJETO SERRA DOURADA – LOTE 1';
+    const newOrgSub = (document.getElementById('panelSubtitleInput').value || '').trim() || 'ORGANOGRAMA';
+    const newHistSub = (histSubtitle || '').trim() || 'HISTOGRAMA — MÃO DE OBRA E EFETIVO';
 
-    await sb.from('org_config').upsert([
+    // Salva configurações de ambos os painéis + dados completos do Histograma em org_config
+    const { error: cfgErr } = await sb.from('org_config').upsert([
       { key: 'titulo_projeto', value: newTitle },
-      { key: 'subtitulo_painel', value: newSubtitle }
+      { key: 'subtitulo_painel', value: newOrgSub },
+      { key: 'hist_subtitulo_painel', value: newHistSub },
+      { key: 'hist_config_json', value: JSON.stringify(histCfg) },
+      { key: 'hist_columns_json', value: JSON.stringify(histColumns) },
+      { key: 'hist_rows_json', value: JSON.stringify(histRows) }
     ]);
+    if (cfgErr) throw cfgErr;
 
+    // Salva alterações da equipe do Organograma se houver
     const currentRowIds = new Set(rowsData.map(r => r.id));
     const idsToDelete = deletedIds.filter(id => !currentRowIds.has(id));
     if (idsToDelete.length > 0) {
@@ -1194,7 +2337,6 @@ async function saveAllToSupabase() {
     deletedIds = [];
 
     const validRows = rowsData.filter(r => r.nome && r.nome.trim() !== '');
-
     for (const row of validRows) {
       let finalPhotoUrl = row.foto_url;
 
@@ -1204,7 +2346,6 @@ async function saveAllToSupabase() {
         const { error: upErr } = await sb.storage
           .from('fotos-organograma')
           .upload(fileName, row.pendingFile);
-
         if (upErr) throw upErr;
 
         const { data: pub } = sb.storage
@@ -1241,12 +2382,13 @@ async function saveAllToSupabase() {
       if (relErr) throw relErr;
     }
 
-    // Zera o histórico de Desfazer/Refazer assim que salvar com sucesso
     undoStack = [];
     redoStack = [];
+    histUndoStack = [];
+    histRedoStack = [];
     updateUndoRedoButtons();
 
-    renderVisualTree();
+    if (currentTab === 'view') renderVisualView();
     btn.textContent = '✅ Salvo!';
   } catch (err) {
     console.error(err);
@@ -1260,47 +2402,13 @@ async function saveAllToSupabase() {
   }, 2200);
 }
 
-function switchTab(tab) {
-  const isDb = tab === 'db';
-  document.getElementById('dbPanel').style.display = isDb ? 'block' : 'none';
-  document.getElementById('viewPanel').style.display = isDb ? 'none' : 'block';
-  document.getElementById('tabDbBtn').classList.toggle('active', isDb);
-  document.getElementById('tabViewBtn').classList.toggle('active', !isDb);
-
-  if (isDb) {
-    renderDatabaseTable();
-  } else {
-    renderVisualTree();
-  }
-}
-
-document.getElementById('tabViewBtn').addEventListener('click', () => switchTab('view'));
-document.getElementById('tabDbBtn').addEventListener('click', () => switchTab('db'));
-
-document.getElementById('addRowBtn').addEventListener('click', () => {
-  recordHistoryState();
-  const maxOrdem = rowsData.reduce((m, r) => Math.max(m, r.ordem || 0), 0);
-  rowsData.push({
-    id: crypto.randomUUID(),
-    nome: '',
-    funcao: '',
-    nivel: 3,
-    ordem: maxOrdem + 1,
-    responsavel_id: '',
-    foto_url: '',
-    pendingFile: null,
-    isNew: true
-  });
-  renderDatabaseTable();
-});
-
 document.getElementById('saveAllBtn').addEventListener('click', saveAllToSupabase);
 
-// EXPORTAÇÃO PDF A3 PAISAGEM 100% ENQUADRADA
+// EXPORTAÇÃO PDF A3 PAISAGEM DO MÓDULO ATUAL
 document.getElementById('pdfBtn').addEventListener('click', async () => {
-  if (document.getElementById('viewPanel').style.display === 'none') {
+  if (currentTab !== 'view') {
     switchTab('view');
-    await new Promise(r => setTimeout(r, 200));
+    await new Promise(r => setTimeout(r, 220));
   }
 
   const btn = document.getElementById('pdfBtn');
@@ -1349,14 +2457,13 @@ document.getElementById('pdfBtn').addEventListener('click', async () => {
 
     const imgData = canvas.toDataURL('image/jpeg', 0.98);
     const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({
-      orientation: 'landscape',
-      unit: 'mm',
-      format: 'a3'
-    });
-
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a3' });
     pdf.addImage(imgData, 'JPEG', 0, 0, 420, 297);
-    pdf.save('organograma-serra-dourada.pdf');
+
+    const fileName = activeModule === 'organograma'
+      ? 'organograma-serra-dourada.pdf'
+      : 'histograma-efetivo-serra-dourada.pdf';
+    pdf.save(fileName);
   } catch (err) {
     console.error(err);
     alert('Erro ao gerar o PDF: ' + err.message);
@@ -1415,10 +2522,9 @@ async function init() {
   try {
     await loadData();
     document.getElementById('loading').style.display = 'none';
-    document.getElementById('viewPanel').style.display = 'block';
-    renderVisualTree();
+    updatePanelsVisibility();
   } catch (err) {
-    document.getElementById('loading').textContent = '⚠️ Erro ao conectar no Supabase. Verifique se rodou o comando SQL da coluna responsavel_id.';
+    document.getElementById('loading').textContent = '⚠️ Erro ao conectar no Supabase.';
     console.error(err);
   }
 
